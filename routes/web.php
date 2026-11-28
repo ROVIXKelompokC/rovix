@@ -45,17 +45,25 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // GUNTUR - Master Data Wilayah & Zonasi Kecamatan (SCRUM-30 & SCRUM-34)
     Route::resource('districts', DistrictController::class)->only(['index', 'create', 'store', 'show']);
 
-    // SCRUM-8 & SCRUM-9: Modul Verifikasi Laporan, Peta GIS Leaflet.js, & Audit Log (Hafiz)
+    // SCRUM-8, SCRUM-9 & SCRUM-62: Modul Verifikasi Laporan, Peta GIS Leaflet.js, & Audit Log (Hafiz)
     Route::get('/verification', [ReportVerificationController::class, 'index'])->name('verification.index');
+    Route::get('/verification/{id}/edit', [ReportVerificationController::class, 'edit'])->name('verification.edit');
+    Route::match(['put', 'patch'], '/verification/{id}', [ReportVerificationController::class, 'update'])->name('verification.update');
     Route::get('/verification/{id}', [ReportVerificationController::class, 'show'])->name('verification.show');
     Route::post('/verification/{id}/approve', [ReportVerificationController::class, 'approve'])->name('verification.approve');
     Route::post('/verification/{id}/reject', [ReportVerificationController::class, 'reject'])->name('verification.reject');
+    Route::post('/verification/{id}/merge', [ReportVerificationController::class, 'mergeDuplicate'])->name('verification.merge');
+    Route::patch('/verification/{id}/audit-logs/{logId}', [ReportVerificationController::class, 'updateAuditNote'])->name('verification.audit-logs.update');
 
     // Alias rute jamak (/admin/verifications) untuk kompatibilitas navigasi sidebar
     Route::get('/verifications', [ReportVerificationController::class, 'index'])->name('verifications.index');
+    Route::get('/verifications/{id}/edit', [ReportVerificationController::class, 'edit'])->name('verifications.edit');
+    Route::match(['put', 'patch'], '/verifications/{id}', [ReportVerificationController::class, 'update'])->name('verifications.update');
     Route::get('/verifications/{id}', [ReportVerificationController::class, 'show'])->name('verifications.show');
     Route::post('/verifications/{id}/approve', [ReportVerificationController::class, 'approve'])->name('verifications.approve');
     Route::post('/verifications/{id}/reject', [ReportVerificationController::class, 'reject'])->name('verifications.reject');
+    Route::post('/verifications/{id}/merge', [ReportVerificationController::class, 'mergeDuplicate'])->name('verifications.merge');
+    Route::patch('/verifications/{id}/audit-logs/{logId}', [ReportVerificationController::class, 'updateAuditNote'])->name('verifications.audit-logs.update');
 
     // SCRUM-38 & SCRUM-42: Modul Disposisi SPK Digital (Ersa)
     Route::get('/work-orders', [WorkOrderController::class, 'index'])->name('work-orders.index');

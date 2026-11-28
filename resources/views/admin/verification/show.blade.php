@@ -60,6 +60,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            @if(!in_array($report->status, ['in_progress', 'resolved'], true) && !$report->workOrder)
+                <a href="{{ route('admin.verification.edit', $report->id) }}"
+                    class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-950 border border-amber-700/30 rounded text-xs font-semibold transition">
+                    &#9998; Ubah Status / Triage
+                </a>
+            @endif
             <a target="_blank"
                 href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}"
                 class="px-3 py-1.5 bg-[#E9E5DA] hover:bg-[#A7B5A0]/35 text-[#263B36] border border-[#263B36]/20 rounded text-xs font-semibold transition">
@@ -302,20 +308,34 @@
                 @if($nearbyReports->isNotEmpty())
                     <div class="space-y-2 text-xs">
                         @foreach($nearbyReports as $nearby)
-                            <div class="p-3 rounded bg-amber-500/15 border border-amber-700/30 flex items-center justify-between gap-2">
-                                <div>
-                                    <a href="{{ route('admin.verification.show', $nearby->id) }}"
-                                        class="font-mono-tech font-bold text-[#263B36] hover:text-[#C76B45] underline">
-                                        {{ $nearby->ticket_code }}
-                                    </a>
-                                    <p class="text-[11px] text-[#353A37] line-clamp-1">{{ $nearby->description }}</p>
-                                    <span class="font-mono-tech text-[10px] uppercase text-amber-900 font-semibold">
-                                        Status: {{ $nearby->status }}
+                            <div class="p-3 rounded bg-amber-500/15 border border-amber-700/30 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <a href="{{ route('admin.verification.show', $nearby->id) }}"
+                                            class="font-mono-tech font-bold text-[#263B36] hover:text-[#C76B45] underline">
+                                            {{ $nearby->ticket_code }}
+                                        </a>
+                                        <p class="text-[11px] text-[#353A37] line-clamp-1">{{ $nearby->description }}</p>
+                                        <span class="font-mono-tech text-[10px] uppercase text-amber-900 font-semibold">
+                                            Status: {{ $nearby->status }}
+                                        </span>
+                                    </div>
+                                    <span class="px-2 py-1 rounded bg-[#C76B45] text-white font-mono-tech font-bold text-[11px] shrink-0">
+                                        {{ $nearby->distance_meters }} m
                                     </span>
                                 </div>
-                                <span class="px-2 py-1 rounded bg-[#C76B45] text-white font-mono-tech font-bold text-[11px] shrink-0">
-                                    {{ $nearby->distance_meters }} m
-                                </span>
+                                @if(!in_array($report->status, ['in_progress', 'resolved', 'rejected'], true) && !$report->workOrder)
+                                    <form action="{{ route('admin.verification.merge', $report->id) }}" method="POST"
+                                        onsubmit="return confirm('Gabungkan tiket ini sebagai duplikat ke {{ $nearby->ticket_code }}?')">
+                                        @csrf
+                                        <input type="hidden" name="target_report_id" value="{{ $nearby->id }}">
+                                        <input type="hidden" name="notes" value="Duplikat lokasi dalam radius {{ $nearby->distance_meters }}m">
+                                        <button type="submit"
+                                            class="w-full py-1 px-2.5 rounded bg-[#263B36] hover:bg-[#1d2e2a] text-[#E9E5DA] font-mono-tech text-[10px] font-semibold transition">
+                                            Merge Duplikat ke {{ $nearby->ticket_code }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         @endforeach
                     </div>

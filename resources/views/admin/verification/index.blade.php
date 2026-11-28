@@ -377,6 +377,11 @@
                                             class="px-2.5 py-1.5 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded text-xs font-semibold transition">
                                             Reject
                                         </button>
+                                    @elseif(in_array($report->status, ['verified', 'rejected'], true) && !$report->workOrder)
+                                        <a href="{{ route('admin.verification.edit', $report->id) }}"
+                                            class="px-2.5 py-1.5 bg-amber-600/20 hover:bg-amber-600/35 text-amber-950 border border-amber-700/30 rounded text-xs font-semibold transition">
+                                            Ubah Status
+                                        </a>
                                     @endif
                                 </div>
                             </td>
