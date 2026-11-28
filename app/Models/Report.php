@@ -4,18 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Schema;
 
 class Report extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'user_id',
         'category_id',
         'district_id',
-        'parent_report_id',
         'ticket_code',
         'description',
         'photo_url',
@@ -24,8 +21,6 @@ class Report extends Model
         'ai_validation',
         'ai_confidence',
         'status',
-        'archived_at',
-        'archive_reason',
     ];
 
     protected function casts(): array
@@ -35,33 +30,7 @@ class Report extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'ai_confidence' => 'float',
-            'archived_at' => 'datetime',
         ];
-    }
-
-    public static function supportsArchiving(): bool
-    {
-        return Schema::hasTable('reports') && Schema::hasColumn('reports', 'archived_at');
-    }
-
-    public static function supportsParentReport(): bool
-    {
-        return Schema::hasTable('reports') && Schema::hasColumn('reports', 'parent_report_id');
-    }
-
-    public function getIsArchivedAttribute(): bool
-    {
-        return ! is_null($this->attributes['archived_at'] ?? null) || ! is_null($this->attributes['deleted_at'] ?? null);
-    }
-
-    public function parentReport()
-    {
-        return $this->belongsTo(self::class, 'parent_report_id')->withTrashed();
-    }
-
-    public function duplicateReports()
-    {
-        return $this->hasMany(self::class, 'parent_report_id');
     }
 
     public function getStatusLabelAttribute(): string
