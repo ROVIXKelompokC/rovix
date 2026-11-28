@@ -27,6 +27,8 @@ class ReportVerificationController extends Controller
         $supportsArchiving = Report::supportsArchiving();
         $activeScope = fn () => Report::query()->when($supportsArchiving, fn ($q) => $q->whereNull('archived_at'));
 
+        $viewingArchived = $request->input('status') === 'archived' || $request->boolean('archived');
+
         $stats = [
             'total' => $activeScope()->count(),
             'submitted' => $activeScope()->where('status', 'submitted')->count(),
@@ -35,16 +37,27 @@ class ReportVerificationController extends Controller
             'resolved' => $activeScope()->where('status', 'resolved')->count(),
             'rejected' => $activeScope()->where('status', 'rejected')->count(),
             'ai_valid' => $activeScope()->where('ai_validation', true)->count(),
-            'archived' => $supportsArchiving ? Report::whereNotNull('archived_at')->count() : 0,
+            'archived' => Report::withTrashed()
+                ->where(function ($q) use ($supportsArchiving) {
+                    $q->whereNotNull('deleted_at');
+                    if ($supportsArchiving) {
+                        $q->orWhereNotNull('archived_at');
+                    }
+                })
+                ->count(),
         ];
 
-        $viewingArchived = $supportsArchiving && ($request->input('status') === 'archived' || $request->boolean('archived'));
-
-        $baseQuery = Report::with(['user', 'district', 'category', 'workOrder.officer'])
-            ->when($supportsArchiving, function ($query) use ($viewingArchived) {
-                return $viewingArchived
-                    ? $query->whereNotNull('archived_at')
-                    : $query->whereNull('archived_at');
+        $baseQuery = ($viewingArchived ? Report::withTrashed() : Report::query())
+            ->with(['user', 'district', 'category', 'workOrder.officer', 'parentReport'])
+            ->when($viewingArchived, function ($query) use ($supportsArchiving) {
+                return $query->where(function ($q) use ($supportsArchiving) {
+                    $q->whereNotNull('deleted_at');
+                    if ($supportsArchiving) {
+                        $q->orWhereNotNull('archived_at');
+                    }
+                });
+            }, function ($query) use ($supportsArchiving) {
+                return $query->when($supportsArchiving, fn ($q) => $q->whereNull('archived_at'));
             })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = trim((string) $request->input('search'));
@@ -134,13 +147,21 @@ class ReportVerificationController extends Controller
         $districts = District::orderBy('name')->get();
         $categories = ReportCategory::orderByDesc('severity_level')->get();
 
+        // Kandidat tiket induk aktif untuk Modal Merge Laporan Duplikat (SCRUM-63 & SCRUM-64)
+        $parentCandidates = Report::with('district')
+            ->whereIn('status', ['submitted', 'verified', 'in_progress'])
+            ->when($supportsArchiving, fn ($q) => $q->whereNull('archived_at'))
+            ->latest()
+            ->get();
+
         return view('admin.verification.index', compact(
             'stats',
             'reports',
             'mapReports',
             'auditLogs',
             'districts',
-            'categories'
+            'categories',
+            'parentCandidates'
         ));
     }
 
@@ -151,13 +172,15 @@ class ReportVerificationController extends Controller
      */
     public function show($id, HaversineService $haversineService)
     {
-        $report = Report::with([
+        $report = Report::withTrashed()->with([
             'user',
             'district',
             'category',
             'workOrder.officer',
             'rating',
             'auditLogs.user',
+            'parentReport',
+            'duplicateReports',
         ])->findOrFail($id);
 
         $nearbyReports = collect();
@@ -170,7 +193,14 @@ class ReportVerificationController extends Controller
             );
         }
 
-        return view('admin.verification.show', compact('report', 'nearbyReports'));
+        $parentCandidates = Report::with('district')
+            ->where('id', '!=', $report->id)
+            ->whereIn('status', ['submitted', 'verified', 'in_progress'])
+            ->when(Report::supportsArchiving(), fn ($q) => $q->whereNull('archived_at'))
+            ->latest()
+            ->get();
+
+        return view('admin.verification.show', compact('report', 'nearbyReports', 'parentCandidates'));
     }
 
     /**
@@ -311,13 +341,20 @@ class ReportVerificationController extends Controller
 
         $districts = District::orderBy('name')->get();
         $categories = ReportCategory::orderByDesc('severity_level')->get();
+        $parentCandidates = Report::with('district')
+            ->where('id', '!=', $report->id)
+            ->whereIn('status', ['submitted', 'verified', 'in_progress'])
+            ->when(Report::supportsArchiving(), fn ($q) => $q->whereNull('archived_at'))
+            ->latest()
+            ->get();
 
-        return view('admin.verification.edit', compact('report', 'nearbyReports', 'districts', 'categories'));
+        return view('admin.verification.edit', compact('report', 'nearbyReports', 'districts', 'categories', 'parentCandidates'));
     }
 
     /**
-     * SCRUM-62 (PBI Update - Ubah Status Verifikasi/Triage & Catatan Audit):
+     * SCRUM-62 & SCRUM-64 (PBI Update - Endpoint PUT/PATCH Update Status Validasi & Pengaitan parent_report_id):
      * Memperbarui status verifikasi laporan ('submitted' <-> 'verified' <-> 'rejected'),
+     * mengaitkan parent_report_id apabila laporan digabung (merge) sebagai duplikat,
      * penyesuaian kategori/kecamatan hasil triage, serta mencatat perubahan ke audit_logs.
      */
     public function update(Request $request, $id)
@@ -334,19 +371,45 @@ class ReportVerificationController extends Controller
 
         $validated = $request->validate([
             'status' => 'required|in:submitted,verified,rejected',
+            'parent_report_id' => 'nullable|integer|exists:reports,id',
             'category_id' => 'nullable|exists:report_categories,id',
             'district_id' => 'nullable|exists:districts,id',
-            'notes' => 'required|string|min:3|max:255',
+            'notes' => 'nullable|string|max:255',
         ], [
             'status.required' => 'Status verifikasi baru wajib dipilih.',
             'status.in' => 'Pilihan status verifikasi tidak valid.',
-            'notes.required' => 'Catatan audit / alasan perubahan verifikasi wajib diisi.',
-            'notes.min' => 'Catatan audit minimal 3 karakter.',
+            'parent_report_id.exists' => 'Tiket induk yang dipilih tidak ditemukan.',
         ]);
 
+        $parentReport = null;
+        if (! empty($validated['parent_report_id'])) {
+            $parentReport = Report::findOrFail((int) $validated['parent_report_id']);
+            if ($parentReport->id === $report->id) {
+                return back()
+                    ->withErrors(['parent_report_id' => 'Tidak dapat mengaitkan tiket laporan ke dirinya sendiri.'])
+                    ->with('error', 'Tiket induk tidak boleh sama dengan tiket yang sedang diubah.');
+            }
+            if ($parentReport->status === 'rejected') {
+                return back()
+                    ->withErrors(['parent_report_id' => 'Tiket yang berstatus ditolak tidak dapat dijadikan tiket induk.'])
+                    ->with('error', "Tiket acuan {$parentReport->ticket_code} berstatus ditolak dan tidak dapat dijadikan tiket induk.");
+            }
+        }
+
+        $notes = trim((string) ($validated['notes'] ?? ''));
+        if ($notes === '' && $parentReport === null) {
+            return back()
+                ->withErrors(['notes' => 'Catatan audit / alasan perubahan verifikasi wajib diisi (minimal 3 karakter).'])
+                ->withInput();
+        }
+        if ($parentReport === null && mb_strlen($notes) < 3) {
+            return back()
+                ->withErrors(['notes' => 'Catatan audit minimal 3 karakter.'])
+                ->withInput();
+        }
+
         $previousStatus = $report->status;
-        $newStatus = $validated['status'];
-        $notes = trim((string) $validated['notes']);
+        $newStatus = $parentReport !== null ? 'rejected' : $validated['status'];
 
         $updatePayload = ['status' => $newStatus];
         if (! empty($validated['category_id'])) {
@@ -356,12 +419,26 @@ class ReportVerificationController extends Controller
             $updatePayload['district_id'] = (int) $validated['district_id'];
         }
 
-        $prefix = $previousStatus !== $newStatus
-            ? 'UBAH_STATUS_VERIFIKASI'
-            : 'PERBARUI_CATATAN_AUDIT';
-        $actionName = Str::limit("{$prefix}: {$notes}", 100, '');
+        if (Report::supportsParentReport()) {
+            if ($parentReport !== null) {
+                $updatePayload['parent_report_id'] = $parentReport->id;
+            } elseif ($newStatus !== 'rejected') {
+                $updatePayload['parent_report_id'] = null;
+            }
+        }
 
-        DB::transaction(function () use ($report, $updatePayload, $previousStatus, $newStatus, $actionName) {
+        if ($parentReport !== null) {
+            $actionName = $notes !== ''
+                ? Str::limit("MERGE_DUPLIKAT_KE_{$parentReport->ticket_code}: {$notes}", 100, '')
+                : Str::limit("MERGE_DUPLIKAT_KE_{$parentReport->ticket_code}", 100, '');
+        } else {
+            $prefix = $previousStatus !== $newStatus
+                ? 'UBAH_STATUS_VERIFIKASI'
+                : 'PERBARUI_CATATAN_AUDIT';
+            $actionName = Str::limit("{$prefix}: {$notes}", 100, '');
+        }
+
+        DB::transaction(function () use ($report, $parentReport, $updatePayload, $previousStatus, $newStatus, $actionName) {
             $report->update($updatePayload);
 
             AuditLog::create([
@@ -372,22 +449,34 @@ class ReportVerificationController extends Controller
                 'new_status' => $newStatus,
                 'created_at' => now(),
             ]);
+
+            if ($parentReport !== null) {
+                AuditLog::create([
+                    'report_id' => $parentReport->id,
+                    'user_id' => Auth::id(),
+                    'action_name' => Str::limit("TERIMA_MERGE_DUPLIKAT_DARI_{$report->ticket_code}", 100, ''),
+                    'previous_status' => $parentReport->status,
+                    'new_status' => $parentReport->status,
+                    'created_at' => now(),
+                ]);
+            }
         });
 
         $redirectTo = $request->input('redirect_to') === 'index'
             ? route('admin.verification.index')
             : route('admin.verification.show', $report->id);
 
-        return redirect($redirectTo)->with(
-            'success',
-            "Status verifikasi tiket {$report->ticket_code} berhasil diperbarui (" . strtoupper($previousStatus) . ' -> ' . strtoupper($newStatus) . ') beserta catatan Audit Log.'
-        );
+        $message = $parentReport !== null
+            ? "Tiket duplikat {$report->ticket_code} berhasil digabungkan (MERGE) ke tiket induk {$parentReport->ticket_code} (parent_report_id terkait) dan tercatat di Audit Log."
+            : "Status verifikasi tiket {$report->ticket_code} berhasil diperbarui (" . strtoupper($previousStatus) . ' -> ' . strtoupper($newStatus) . ') beserta catatan Audit Log.';
+
+        return redirect($redirectTo)->with('success', $message);
     }
 
     /**
-     * SCRUM-62 (FR-07 Merge Duplikat):
+     * SCRUM-62 / SCRUM-63 / SCRUM-64 (FR-07 Merge Duplikat & Pengaitan parent_report_id):
      * Menggabungkan laporan yang terdeteksi duplikat spasial (< 30m) ke tiket induk aktif,
-     * mengubah status tiket duplikat menjadi 'rejected', dan mencatat log di kedua tiket.
+     * menyimpan parent_report_id, mengubah status tiket duplikat menjadi 'rejected', dan mencatat log di kedua tiket.
      */
     public function mergeDuplicate(Request $request, $id)
     {
@@ -395,13 +484,17 @@ class ReportVerificationController extends Controller
             abort(403, 'Hanya Admin Dinas PU yang berwenang menggabungkan laporan duplikat.');
         }
 
+        if (! $request->filled('parent_report_id') && $request->filled('target_report_id')) {
+            $request->merge(['parent_report_id' => $request->input('target_report_id')]);
+        }
+
         $validated = $request->validate([
-            'target_report_id' => 'required|integer|exists:reports,id',
+            'parent_report_id' => 'required|integer|exists:reports,id',
             'notes' => 'nullable|string|max:255',
         ]);
 
         $duplicateReport = Report::with('workOrder')->findOrFail($id);
-        $primaryReport = Report::findOrFail((int) $validated['target_report_id']);
+        $primaryReport = Report::findOrFail((int) $validated['parent_report_id']);
 
         if ($duplicateReport->id === $primaryReport->id) {
             return back()->with('error', 'Tidak dapat menggabungkan tiket laporan ke dirinya sendiri.');
@@ -423,9 +516,11 @@ class ReportVerificationController extends Controller
         $primaryAction = Str::limit("TERIMA_MERGE_DUPLIKAT_DARI_{$duplicateReport->ticket_code}", 100, '');
 
         DB::transaction(function () use ($duplicateReport, $primaryReport, $previousStatus, $dupAction, $primaryAction) {
-            $duplicateReport->update([
-                'status' => 'rejected',
-            ]);
+            $payload = ['status' => 'rejected'];
+            if (Report::supportsParentReport()) {
+                $payload['parent_report_id'] = $primaryReport->id;
+            }
+            $duplicateReport->update($payload);
 
             AuditLog::create([
                 'report_id' => $duplicateReport->id,
@@ -546,8 +641,8 @@ class ReportVerificationController extends Controller
     }
 
     /**
-     * SCRUM-66 (Pulihkan Laporan dari Arsip):
-     * Mengembalikan laporan yang diarsipkan ke daftar antrean verifikasi.
+     * SCRUM-66 (Pulihkan Laporan dari Arsip / Soft Delete):
+     * Mengembalikan laporan yang diarsipkan atau ter-soft-delete ke daftar antrean verifikasi.
      */
     public function restore($id)
     {
@@ -555,17 +650,25 @@ class ReportVerificationController extends Controller
             abort(403, 'Hanya Admin Dinas PU yang berwenang memulihkan arsip laporan.');
         }
 
-        $report = Report::findOrFail($id);
+        $report = Report::withTrashed()->findOrFail($id);
 
-        if (! Report::supportsArchiving() || ! $report->is_archived) {
-            return back()->with('error', "Tiket {$report->ticket_code} tidak sedang berada di dalam arsip.");
+        if (! $report->trashed() && ! $report->is_archived) {
+            return back()->with('error', "Tiket {$report->ticket_code} tidak sedang berada di dalam arsip / soft delete.");
         }
 
         DB::transaction(function () use ($report) {
-            $report->update([
-                'archived_at' => null,
-                'archive_reason' => null,
-            ]);
+            if ($report->trashed()) {
+                $report->restore();
+            }
+
+            $payload = [];
+            if (Report::supportsArchiving()) {
+                $payload['archived_at'] = null;
+                $payload['archive_reason'] = null;
+            }
+            if (! empty($payload)) {
+                $report->update($payload);
+            }
 
             AuditLog::create([
                 'report_id' => $report->id,
@@ -579,22 +682,22 @@ class ReportVerificationController extends Controller
 
         return back()->with(
             'success',
-            "Tiket laporan {$report->ticket_code} berhasil dipulihkan dari arsip."
+            "Tiket laporan {$report->ticket_code} berhasil dipulihkan ke daftar antrean."
         );
     }
 
     /**
-     * SCRUM-66 (PBI Delete - Hapus Permanen Laporan Tidak Valid/Spam/Duplikat):
-     * Menghapus laporan yang terbukti tidak valid atau duplikat dari database beserta
-     * berkas citra terkait, dengan proteksi penuh terhadap tiket terverifikasi/ber-SPK.
+     * SCRUM-66 & SCRUM-68 (Endpoint DELETE Soft Delete Tiket Aduan Spam & Validasi Server):
+     * Menghapus tiket aduan spam / tidak valid dari daftar aktif menggunakan mekanisme Soft Delete
+     * (kolom deleted_at terisi) agar histori Audit Log tetap terjaga, dengan validasi server penuh.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         if (! Auth::check() || Auth::user()->role !== 'admin') {
             abort(403, 'Hanya Admin Dinas PU yang berwenang menghapus laporan.');
         }
 
-        $report = Report::with(['workOrder', 'rating'])->findOrFail($id);
+        $report = Report::withTrashed()->with(['workOrder', 'rating'])->findOrFail($id);
 
         if (
             in_array($report->status, ['verified', 'in_progress', 'resolved'], true)
@@ -607,25 +710,43 @@ class ReportVerificationController extends Controller
             );
         }
 
-        $ticketCode = $report->ticket_code;
-        $photoPath = ltrim((string) $report->photo_url, '/');
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:255',
+        ]);
 
-        DB::transaction(function () use ($report) {
-            $report->delete();
-        });
-
-        if (
-            $photoPath !== ''
-            && ! str_starts_with($photoPath, 'http')
-            && ! str_starts_with(basename($photoPath), 'sample-')
-            && Storage::disk('public')->exists($photoPath)
-        ) {
-            Storage::disk('public')->delete($photoPath);
+        $reason = trim((string) ($validated['reason'] ?? ''));
+        if ($reason === '') {
+            $reason = 'Tiket aduan spam / duplikat dihapus (soft delete) dari daftar aktif';
         }
+
+        $ticketCode = $report->ticket_code;
+        $previousStatus = $report->status;
+        $actionName = Str::limit("HAPUS_SPAM_SOFT_DELETE: {$reason}", 100, '');
+
+        DB::transaction(function () use ($report, $previousStatus, $reason, $actionName) {
+            $payload = ['status' => 'rejected'];
+            if (Report::supportsArchiving()) {
+                $payload['archive_reason'] = $reason;
+            }
+            $report->update($payload);
+
+            AuditLog::create([
+                'report_id' => $report->id,
+                'user_id' => Auth::id(),
+                'action_name' => $actionName,
+                'previous_status' => $previousStatus,
+                'new_status' => 'rejected',
+                'created_at' => now(),
+            ]);
+
+            if (! $report->trashed()) {
+                $report->delete();
+            }
+        });
 
         return redirect()
             ->route('admin.verification.index')
-            ->with('success', "Tiket laporan tidak valid/duplikat {$ticketCode} berhasil dihapus secara permanen dari sistem.");
+            ->with('success', "Tiket aduan spam {$ticketCode} berhasil dihapus (Soft Delete) dari daftar aktif dan tercatat pada Audit Log.");
     }
 }
 

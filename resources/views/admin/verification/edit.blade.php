@@ -129,6 +129,24 @@
 
                     <div>
                         <label class="block text-xs font-bold text-[#263B36] mb-1">
+                            Pengaitan Tiket Induk / `parent_report_id` (Opsional — Khusus Merge Duplikat)
+                        </label>
+                        <select name="parent_report_id"
+                            class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">
+                            <option value="">-- Tidak Dikaitkan (Bukan Duplikat) --</option>
+                            @foreach($parentCandidates ?? [] as $candidate)
+                                <option value="{{ $candidate->id }}" {{ (int) old('parent_report_id', $report->parent_report_id) === (int) $candidate->id ? 'selected' : '' }}>
+                                    {{ $candidate->ticket_code }} ({{ strtoupper($candidate->status) }} • {{ $candidate->district->name ?? '-' }}) — {{ \Illuminate\Support\Str::limit($candidate->description, 55) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="text-[11px] text-[#353A37]/70 mt-1">
+                            Jika diisi, laporan ini otomatis berstatus <code class="font-mono-tech">REJECTED</code> dan terhubung ke <code class="font-mono-tech">parent_report_id</code> tiket induk terpilih (SCRUM-64).
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#263B36] mb-1">
                             Catatan Audit / Alasan Perubahan Verifikasi <span class="text-[#C76B45]">*</span>
                         </label>
                         <textarea name="notes" rows="3" required
