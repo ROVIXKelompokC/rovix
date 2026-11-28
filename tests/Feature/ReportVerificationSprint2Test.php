@@ -178,6 +178,7 @@ class ReportVerificationSprint2Test extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('rejected', $duplicate->fresh()->status);
+        $this->assertSame($primary->id, $duplicate->fresh()->parent_report_id);
         $this->assertSame('verified', $primary->fresh()->status);
 
         $this->assertDatabaseHas('audit_logs', [
@@ -190,6 +191,48 @@ class ReportVerificationSprint2Test extends TestCase
             'report_id' => $primary->id,
             'action_name' => 'TERIMA_MERGE_DUPLIKAT_DARI_RVX-2026-DUPL',
         ]);
+    }
+
+    public function test_put_patch_endpoint_links_parent_report_id_and_renders_merge_modal(): void
+    {
+        $parent = $this->makeReport([
+            'ticket_code' => 'RVX-2026-INDUK',
+            'status' => 'verified',
+        ]);
+
+        $child = $this->makeReport([
+            'ticket_code' => 'RVX-2026-ANAK',
+            'status' => 'submitted',
+        ]);
+
+        // Pastikan modal merge & modal hapus/arsip spam ada di halaman tabel verifikasi (SCRUM-63 & SCRUM-67)
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index'))
+            ->assertOk()
+            ->assertSee('id="mergeModal"', false)
+            ->assertSee('id="deleteSpamModal"', false)
+            ->assertSee('RVX-2026-INDUK');
+
+        // Endpoint PATCH mengaitkan parent_report_id (SCRUM-64)
+        $this->actingAs($this->admin)
+            ->patch(route('admin.verification.update', $child->id), [
+                'status' => 'rejected',
+                'parent_report_id' => $parent->id,
+                'notes' => 'Duplikat langsung ke tiket induk',
+                'redirect_to' => 'index',
+            ])
+            ->assertRedirect(route('admin.verification.index'))
+            ->assertSessionHas('success');
+
+        $child->refresh();
+        $this->assertSame('rejected', $child->status);
+        $this->assertSame($parent->id, $child->parent_report_id);
+
+        // Tabel antrean menampilkan badge Merged -> RVX-2026-INDUK (SCRUM-65)
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index'))
+            ->assertOk()
+            ->assertSee('RVX-2026-INDUK');
     }
 
     public function test_admin_can_update_audit_log_note(): void
@@ -261,24 +304,41 @@ class ReportVerificationSprint2Test extends TestCase
         $this->assertNull($report->fresh()->archived_at);
     }
 
-    public function test_admin_can_delete_invalid_report_and_remove_uploaded_photo(): void
+    public function test_admin_can_soft_delete_spam_report_remove_from_active_list_and_preserve_audit_logs(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
-        \Illuminate\Support\Facades\Storage::disk('public')->put('reports/spam_upload.jpg', 'fake-image-bytes');
-
         $spamReport = $this->makeReport([
             'ticket_code' => 'RVX-2026-SPAM',
             'photo_url' => 'reports/spam_upload.jpg',
-            'status' => 'rejected',
+            'status' => 'submitted',
         ]);
 
+        // Endpoint DELETE menjalankan Soft Delete (SCRUM-68)
         $this->actingAs($this->admin)
-            ->delete(route('admin.verification.destroy', $spamReport->id))
+            ->delete(route('admin.verification.destroy', $spamReport->id), [
+                'reason' => 'Foto spam iklan tidak relevan',
+            ])
             ->assertRedirect(route('admin.verification.index'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseMissing('reports', ['id' => $spamReport->id]);
-        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('reports/spam_upload.jpg');
+        $this->assertSoftDeleted('reports', ['id' => $spamReport->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'report_id' => $spamReport->id,
+            'new_status' => 'rejected',
+        ]);
+
+        // Baris tiket terhapus dari daftar aktif (SCRUM-69)
+        $activeResponse = $this->actingAs($this->admin)
+            ->get(route('admin.verification.index'))
+            ->assertOk();
+        $activeResponse->assertViewHas('reports', fn ($reports) => ! $reports->contains('id', $spamReport->id));
+
+        // Masih dapat dipulihkan dari tab Arsip/Soft Delete
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.restore', $spamReport->id))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertNotSoftDeleted('reports', ['id' => $spamReport->id]);
     }
 
     public function test_cannot_archive_or_delete_verified_report_or_report_with_spk(): void

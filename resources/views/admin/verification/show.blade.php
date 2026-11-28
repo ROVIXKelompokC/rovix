@@ -54,6 +54,13 @@
                 </span>
             @endif
 
+            @if($report->parentReport)
+                <a href="{{ route('admin.verification.show', $report->parentReport->id) }}"
+                    class="px-2.5 py-1 rounded font-mono-tech font-semibold text-xs bg-amber-500/20 text-amber-950 border border-amber-700/30 hover:underline">
+                    Parent Induk: {{ $report->parentReport->ticket_code }}
+                </a>
+            @endif
+
             <span class="text-xs font-mono-tech text-[#353A37]/75">
                 Dilaporkan: {{ $report->created_at?->format('d/m/Y H:i') }} WIB
             </span>
@@ -329,24 +336,65 @@
                             </form>
                         @endif
 
-                        <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST"
-                            onsubmit="return confirm('Hapus permanen tiket {{ $report->ticket_code }} beserta berkas fotonya? Tindakan ini tidak dapat dibatalkan.')"
-                            class="p-3.5 rounded-lg bg-red-50/80 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            @csrf
-                            @method('DELETE')
+                        <div class="p-3.5 rounded-lg bg-red-50/80 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span class="font-bold text-red-900 uppercase block">2. Hapus Permanen Laporan Spam / Invalid</span>
+                                <span class="font-bold text-red-900 uppercase block">2. Hapus Laporan Spam / Invalid (Soft Delete)</span>
                                 <p class="text-[11px] text-red-900/75 mt-0.5">
-                                    Menghapus data laporan tidak valid dan membersihkan file foto terkait dari penyimpanan.
+                                    Menghapus baris tiket spam dari daftar aktif menggunakan Soft Delete tanpa menghilangkan histori Audit Log.
                                 </p>
                             </div>
-                            <button type="submit"
+                            <button type="button" onclick="openDetailDeleteModal()"
                                 class="px-4 py-2 rounded bg-red-700 hover:bg-red-800 text-white font-semibold text-xs transition shrink-0">
-                                Hapus Permanen
+                                Hapus Spam (Soft Delete)
                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Konfirmasi Hapus/Arsip Spam pada Halaman Detail (SCRUM-67 & SCRUM-68) -->
+                <div id="detailDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+                    <div class="bg-[#F4F1EA] rounded-lg border border-red-700/40 max-w-md w-full p-5 shadow-xl">
+                        <div class="flex items-center justify-between pb-3 border-b border-[#263B36]/15">
+                            <div>
+                                <h4 class="font-bold text-sm text-red-800">Konfirmasi Hapus Spam (Soft Delete)</h4>
+                                <p class="font-mono-tech text-xs text-[#263B36] font-semibold mt-0.5">{{ $report->ticket_code }}</p>
+                            </div>
+                            <button type="button" onclick="closeDetailDeleteModal()" class="text-[#353A37]/60 hover:text-[#263B36] text-lg font-bold">&times;</button>
+                        </div>
+                        <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST" class="mt-3 space-y-3">
+                            @csrf
+                            @method('DELETE')
+                            <p class="text-xs text-[#353A37]/85 bg-[#E9E5DA] p-2.5 rounded border border-[#263B36]/10">
+                                {{ Str::limit($report->description, 100) }}
+                            </p>
+                            <div>
+                                <label class="block text-xs font-semibold text-[#263B36] mb-1">Alasan Penghapusan Spam (Opsional)</label>
+                                <textarea name="reason" rows="2" placeholder="Contoh: Tiket spam tidak valid atau duplikat..."
+                                    class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37]"></textarea>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#263B36]/10">
+                                <button type="button" onclick="closeDetailDeleteModal()"
+                                    class="px-3.5 py-1.5 rounded bg-[#E9E5DA] text-[#353A37] text-xs font-semibold">
+                                    Batal
+                                </button>
+                                <button type="submit"
+                                    class="px-4 py-1.5 rounded bg-red-700 hover:bg-red-800 text-white text-xs font-semibold">
+                                    Konfirmasi Hapus (Soft Delete)
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>
+                <script>
+                    function openDetailDeleteModal() {
+                        const m = document.getElementById('detailDeleteModal');
+                        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+                    }
+                    function closeDetailDeleteModal() {
+                        const m = document.getElementById('detailDeleteModal');
+                        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+                    }
+                </script>
             @endif
         </div>
 
