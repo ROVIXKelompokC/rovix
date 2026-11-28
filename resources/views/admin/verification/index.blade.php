@@ -145,6 +145,10 @@
                         class="px-2.5 py-1 rounded border transition {{ request('status') === 'rejected' ? 'bg-red-700 text-white border-red-700 font-semibold' : 'bg-[#E9E5DA] text-red-800 border-red-700/25 hover:bg-red-500/15' }}">
                         Rejected ({{ $stats['rejected'] }})
                     </a>
+                    <a href="{{ route('admin.verification.index', array_merge(request()->except('page'), ['status' => 'archived'])) }}"
+                        class="px-2.5 py-1 rounded border transition {{ request('status') === 'archived' ? 'bg-[#353A37] text-white border-[#353A37] font-semibold' : 'bg-[#E9E5DA] text-[#353A37] border-[#263B36]/20 hover:bg-[#353A37]/15' }}">
+                        Arsip Invalid ({{ $stats['archived'] ?? 0 }})
+                    </a>
                 </div>
             </div>
 
@@ -165,6 +169,7 @@
                         <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress (SPK Berjalan)</option>
                         <option value="resolved" {{ request('status') === 'resolved' ? 'selected' : '' }}>Resolved (Selesai)</option>
                         <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected (Ditolak/Spam)</option>
+                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Arsip Invalid / Duplikat</option>
                     </select>
                 </div>
 
@@ -355,17 +360,46 @@
                                         Rejected
                                     </span>
                                 @endif
+                                @if($report->parentReport)
+                                    <div class="mt-1">
+                                        <a href="{{ route('admin.verification.show', $report->parentReport->id) }}"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-950 border border-amber-700/30 font-mono-tech text-[10px] font-semibold hover:underline">
+                                            Merged &rarr; {{ $report->parentReport->ticket_code }}
+                                        </a>
+                                    </div>
+                                @endif
+                                @if($report->trashed())
+                                    <div class="mt-1">
+                                        <span class="px-2 py-0.5 rounded bg-[#353A37] text-white font-mono-tech text-[9px] uppercase font-semibold">
+                                            Soft Deleted
+                                        </span>
+                                    </div>
+                                @elseif($report->archived_at)
+                                    <div class="mt-1">
+                                        <span class="px-2 py-0.5 rounded bg-[#353A37]/85 text-white font-mono-tech text-[9px] uppercase font-semibold">
+                                            Diarsipkan
+                                        </span>
+                                    </div>
+                                @endif
                             </td>
 
-                            <!-- Kolom 6: Tindakan Verifikasi (SCRUM-8 & SCRUM-9) -->
+                            <!-- Kolom 6: Tindakan Verifikasi (SCRUM-8, SCRUM-9, SCRUM-63, SCRUM-67) -->
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-[210px]">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5 min-w-[240px]">
                                     <a href="{{ route('admin.verification.show', $report->id) }}"
                                         class="px-2.5 py-1.5 bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/20 rounded text-xs font-semibold transition">
                                         Detail
                                     </a>
 
-                                    @if($report->status === 'submitted')
+                                    @if($report->is_archived)
+                                        <form action="{{ route('admin.verification.restore', $report->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit"
+                                                class="px-2.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded text-xs font-semibold transition">
+                                                Pulihkan
+                                            </button>
+                                        </form>
+                                    @elseif($report->status === 'submitted')
                                         <button type="button"
                                             onclick="openApproveModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
                                             class="px-2.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded text-xs font-semibold transition">
@@ -373,10 +407,46 @@
                                         </button>
 
                                         <button type="button"
+                                            onclick="openMergeModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}', {{ $duplicates->first()->id ?? 'null' }})"
+                                            class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold transition">
+                                            Merge
+                                        </button>
+
+                                        <button type="button"
                                             onclick="openRejectModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
                                             class="px-2.5 py-1.5 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded text-xs font-semibold transition">
                                             Reject
                                         </button>
+
+                                        <button type="button"
+                                            onclick="openDeleteSpamModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
+                                            class="px-2.5 py-1.5 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-semibold transition">
+                                            Hapus/Arsip
+                                        </button>
+                                    @elseif(in_array($report->status, ['verified', 'rejected'], true) && !$report->workOrder)
+                                        @if($report->status === 'rejected')
+                                            <button type="button"
+                                                onclick="openApproveModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
+                                                class="px-2.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded text-xs font-semibold transition">
+                                                Approve
+                                            </button>
+                                        @endif
+                                        <a href="{{ route('admin.verification.edit', $report->id) }}"
+                                            class="px-2.5 py-1.5 bg-amber-600/20 hover:bg-amber-600/35 text-amber-950 border border-amber-700/30 rounded text-xs font-semibold transition">
+                                            Ubah Status
+                                        </a>
+                                        @if($report->status === 'rejected')
+                                            <button type="button"
+                                                onclick="openMergeModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}', {{ $report->parent_report_id ?? ($duplicates->first()->id ?? 'null') }})"
+                                                class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold transition">
+                                                Merge
+                                            </button>
+                                            <button type="button"
+                                                onclick="openDeleteSpamModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
+                                                class="px-2.5 py-1.5 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-semibold transition">
+                                                Hapus/Arsip
+                                            </button>
+                                        @endif
                                     @endif
                                 </div>
                             </td>
@@ -582,6 +652,121 @@
     </div>
 </div>
 
+<!-- MODAL PILIH TIKET INDUK UNTUK MERGE LAPORAN DUPLIKAT (SCRUM-63 & SCRUM-64) -->
+<div id="mergeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="bg-[#F4F1EA] rounded-lg border border-amber-700/40 max-w-lg w-full p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 border-b border-[#263B36]/15">
+            <div>
+                <h4 class="font-bold text-sm text-amber-950">Merge Laporan Duplikat ke Tiket Induk</h4>
+                <p id="mergeModalTicket" class="font-mono-tech text-xs text-[#C76B45] font-semibold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeMergeModal()" class="text-[#353A37]/60 hover:text-[#263B36] text-lg font-bold">&times;</button>
+        </div>
+
+        <form id="mergeForm" method="POST" action="" class="mt-3 space-y-3">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="status" value="rejected">
+            <input type="hidden" name="redirect_to" value="index">
+
+            <p id="mergeModalDesc" class="text-xs text-[#353A37]/85 bg-[#E9E5DA] p-2.5 rounded border border-[#263B36]/10"></p>
+
+            <div>
+                <label class="block text-xs font-semibold text-[#263B36] mb-1">
+                    Pilih Tiket Induk (`parent_report_id`) <span class="text-[#C76B45]">*</span>
+                </label>
+                <select id="mergeParentSelect" name="parent_report_id" required
+                    class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">
+                    <option value="">-- Pilih Tiket Induk Aktif --</option>
+                    @foreach($parentCandidates ?? [] as $candidate)
+                        <option value="{{ $candidate->id }}" data-candidate-id="{{ $candidate->id }}">
+                            {{ $candidate->ticket_code }} ({{ strtoupper($candidate->status) }} • {{ $candidate->district->name ?? '-' }}) — {{ Str::limit($candidate->description, 50) }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-[10px] text-[#353A37]/70 mt-1">
+                    Tiket ini akan ditandai <strong class="font-mono-tech">REJECTED</strong> dan dikaitkan ke <strong class="font-mono-tech">parent_report_id</strong> tiket induk terpilih.
+                </p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-[#263B36] mb-1">
+                    Catatan Penggabungan / Audit (Opsional)
+                </label>
+                <textarea name="notes" rows="2"
+                    placeholder="Contoh: Laporan ganda pada titik lubang jalan yang sama (< 30m)..."
+                    class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#263B36]/10">
+                <button type="button" onclick="closeMergeModal()"
+                    class="px-3.5 py-1.5 rounded bg-[#E9E5DA] text-[#353A37] text-xs font-semibold hover:bg-[#A7B5A0]/30">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="px-4 py-1.5 rounded bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold transition">
+                    Konfirmasi Merge Tiket
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS / ARSIP SPAM (SCRUM-67 & SCRUM-68) -->
+<div id="deleteSpamModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="bg-[#F4F1EA] rounded-lg border border-red-700/40 max-w-md w-full p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 border-b border-[#263B36]/15">
+            <div>
+                <h4 class="font-bold text-sm text-red-800">Konfirmasi Hapus / Arsip Tiket Spam</h4>
+                <p id="deleteSpamModalTicket" class="font-mono-tech text-xs text-[#263B36] font-semibold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeDeleteSpamModal()" class="text-[#353A37]/60 hover:text-[#263B36] text-lg font-bold">&times;</button>
+        </div>
+
+        <div class="mt-3 space-y-3">
+            <p id="deleteSpamModalDesc" class="text-xs text-[#353A37]/85 bg-[#E9E5DA] p-2.5 rounded border border-[#263B36]/10"></p>
+
+            <div>
+                <label class="block text-xs font-semibold text-[#263B36] mb-1">
+                    Alasan Penghapusan / Pengarsipan Spam (Opsional)
+                </label>
+                <textarea id="deleteSpamReasonInput" rows="2"
+                    placeholder="Contoh: Tiket spam tidak relevan atau laporan ganda..."
+                    class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-red-700 outline-none"></textarea>
+                <p class="text-[10px] text-[#353A37]/70 mt-1">
+                    Menghapus tiket dari daftar antrean aktif menggunakan mekanisme <strong class="font-mono-tech">Soft Delete</strong> sehingga rekam jejak <strong class="font-mono-tech">audit_logs</strong> tetap aman.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#263B36]/10">
+                <button type="button" onclick="closeDeleteSpamModal()"
+                    class="px-3 py-1.5 rounded bg-[#E9E5DA] text-[#353A37] text-xs font-semibold hover:bg-[#A7B5A0]/30">
+                    Batal
+                </button>
+
+                <form id="archiveSpamForm" method="POST" action="" onsubmit="syncSpamReason('archiveReasonHidden')">
+                    @csrf
+                    <input type="hidden" id="archiveReasonHidden" name="reason" value="">
+                    <button type="submit"
+                        class="px-3.5 py-1.5 rounded bg-[#353A37] hover:bg-[#263B36] text-white text-xs font-semibold transition">
+                        Arsipkan Spam
+                    </button>
+                </form>
+
+                <form id="deleteSpamForm" method="POST" action="" onsubmit="syncSpamReason('deleteReasonHidden')">
+                    @csrf
+                    @method('DELETE')
+                    <input type="hidden" id="deleteReasonHidden" name="reason" value="">
+                    <button type="submit"
+                        class="px-4 py-1.5 rounded bg-red-700 hover:bg-red-800 text-white text-xs font-semibold transition">
+                        Hapus Spam (Soft Delete)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
     let verificationMap = null;
     const markersById = {};
@@ -751,6 +936,58 @@
         if (input) {
             input.value = text;
             input.focus();
+        }
+    }
+
+    function openMergeModal(id, ticketCode, description, suggestedParentId = null) {
+        const modal = document.getElementById('mergeModal');
+        const form = document.getElementById('mergeForm');
+        const select = document.getElementById('mergeParentSelect');
+        document.getElementById('mergeModalTicket').textContent = ticketCode;
+        document.getElementById('mergeModalDesc').textContent = description;
+        form.action = `/admin/verification/${id}`;
+
+        if (select) {
+            Array.from(select.options).forEach(opt => {
+                opt.disabled = (String(opt.value) === String(id));
+            });
+            select.value = suggestedParentId && String(suggestedParentId) !== String(id)
+                ? String(suggestedParentId)
+                : '';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeMergeModal() {
+        const modal = document.getElementById('mergeModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function openDeleteSpamModal(id, ticketCode, description) {
+        const modal = document.getElementById('deleteSpamModal');
+        document.getElementById('deleteSpamModalTicket').textContent = ticketCode;
+        document.getElementById('deleteSpamModalDesc').textContent = description;
+        document.getElementById('deleteSpamReasonInput').value = '';
+        document.getElementById('archiveSpamForm').action = `/admin/verification/${id}/archive`;
+        document.getElementById('deleteSpamForm').action = `/admin/verification/${id}`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDeleteSpamModal() {
+        const modal = document.getElementById('deleteSpamModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function syncSpamReason(targetHiddenId) {
+        const reason = document.getElementById('deleteSpamReasonInput')?.value || '';
+        const hidden = document.getElementById(targetHiddenId);
+        if (hidden) {
+            hidden.value = reason;
         }
     }
 </script>
