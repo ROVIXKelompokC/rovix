@@ -29,7 +29,7 @@ class AuditLog extends Model
 
     public function report()
     {
-        return $this->belongsTo(Report::class);
+        return $this->belongsTo(Report::class)->withTrashed();
     }
 
     public function user()
