@@ -217,4 +217,104 @@ class ReportVerificationSprint2Test extends TestCase
             $log->fresh()->action_name
         );
     }
+
+    public function test_admin_can_archive_and_restore_invalid_or_duplicate_report(): void
+    {
+        $report = $this->makeReport([
+            'ticket_code' => 'RVX-2026-ARCH',
+            'status' => 'submitted',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.archive', $report->id), [
+                'reason' => 'Foto spam iklan tidak relevan dengan jalan rusak',
+            ])
+            ->assertRedirect(route('admin.verification.index'))
+            ->assertSessionHas('success');
+
+        $report->refresh();
+        $this->assertSame('rejected', $report->status);
+        $this->assertNotNull($report->archived_at);
+        $this->assertSame('Foto spam iklan tidak relevan dengan jalan rusak', $report->archive_reason);
+
+        // Tidak tampil di antrean operasional utama maupun marker peta aktif (namun tetap tercatat di panel Audit Log)
+        $activeResponse = $this->actingAs($this->admin)
+            ->get(route('admin.verification.index'))
+            ->assertOk();
+
+        $activeResponse->assertViewHas('reports', fn ($reports) => ! $reports->contains('id', $report->id));
+        $activeResponse->assertViewHas('mapReports', fn ($mapReports) => ! $mapReports->contains('id', $report->id));
+        $activeResponse->assertSee('ARSIP_LAPORAN_INVALID');
+
+        // Tampil di tab Arsip Invalid
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index', ['status' => 'archived']))
+            ->assertOk()
+            ->assertSee('RVX-2026-ARCH');
+
+        // Pulihkan dari arsip
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.restore', $report->id))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertNull($report->fresh()->archived_at);
+    }
+
+    public function test_admin_can_delete_invalid_report_and_remove_uploaded_photo(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('reports/spam_upload.jpg', 'fake-image-bytes');
+
+        $spamReport = $this->makeReport([
+            'ticket_code' => 'RVX-2026-SPAM',
+            'photo_url' => 'reports/spam_upload.jpg',
+            'status' => 'rejected',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.verification.destroy', $spamReport->id))
+            ->assertRedirect(route('admin.verification.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('reports', ['id' => $spamReport->id]);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('reports/spam_upload.jpg');
+    }
+
+    public function test_cannot_archive_or_delete_verified_report_or_report_with_spk(): void
+    {
+        $verifiedReport = $this->makeReport([
+            'ticket_code' => 'RVX-2026-SAFE',
+            'status' => 'verified',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.archive', $verifiedReport->id))
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.verification.destroy', $verifiedReport->id))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('reports', [
+            'id' => $verifiedReport->id,
+            'status' => 'verified',
+        ]);
+    }
+
+    public function test_warga_cannot_access_admin_verification_sprint2_endpoints(): void
+    {
+        $report = $this->makeReport(['status' => 'rejected']);
+
+        $this->actingAs($this->warga)
+            ->put(route('admin.verification.update', $report->id), [
+                'status' => 'verified',
+                'notes' => 'Coba bypass role',
+            ])
+            ->assertStatus(403);
+
+        $this->actingAs($this->warga)
+            ->delete(route('admin.verification.destroy', $report->id))
+            ->assertStatus(403);
+    }
 }

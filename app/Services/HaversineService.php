@@ -47,6 +47,7 @@ class HaversineService
     ): Collection {
         $activeReports = Report::query()
             ->whereIn('status', ['submitted', 'verified', 'in_progress'])
+            ->when(Report::supportsArchiving(), fn ($q) => $q->whereNull('archived_at'))
             ->when($excludeReportId, fn ($q) => $q->where('id', '!=', $excludeReportId))
             ->get();
 

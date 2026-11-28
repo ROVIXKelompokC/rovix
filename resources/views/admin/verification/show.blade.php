@@ -276,6 +276,78 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Panel Arsip & Hapus Laporan Tidak Valid / Duplikat (SCRUM-66) -->
+            @if(in_array($report->status, ['submitted', 'rejected'], true) && !$report->workOrder)
+                <div class="bg-[#F4F1EA] rounded-lg border border-red-800/25 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-red-800/15 bg-red-900/5 flex items-center justify-between">
+                        <h3 class="font-bold text-red-900 text-xs uppercase tracking-wider">
+                            Manajemen Arsip & Hapus Laporan Invalid / Duplikat (SCRUM-66)
+                        </h3>
+                        @if($report->is_archived)
+                            <span class="px-2 py-0.5 rounded bg-[#353A37] text-white font-mono-tech text-[10px] font-semibold">
+                                DIARSIPKAN • {{ $report->archived_at?->format('d/m/Y H:i') }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="p-4 space-y-3 text-xs">
+                        @if($report->is_archived)
+                            <div class="p-3 rounded bg-[#E9E5DA] border border-[#263B36]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-bold text-[#263B36]">Laporan ini sedang berada di dalam Arsip Invalid/Duplikat.</p>
+                                    @if($report->archive_reason)
+                                        <p class="text-[11px] text-[#353A37]/80 mt-0.5">Alasan arsip: {{ $report->archive_reason }}</p>
+                                    @endif
+                                </div>
+                                <form action="{{ route('admin.verification.restore', $report->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit"
+                                        class="px-3.5 py-2 rounded bg-[#263B36] hover:bg-[#1d2e2a] text-white font-semibold text-xs transition shrink-0">
+                                        Pulihkan ke Antrean
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <form action="{{ route('admin.verification.archive', $report->id) }}" method="POST"
+                                class="p-3.5 rounded-lg bg-[#E9E5DA]/75 border border-[#263B36]/20 space-y-2.5">
+                                @csrf
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-[#263B36] uppercase">1. Arsipkan Laporan Tidak Valid / Duplikat</span>
+                                    <span class="px-2 py-0.5 rounded bg-[#353A37] text-white font-mono-tech text-[10px]">ARCHIVE</span>
+                                </div>
+                                <p class="text-[11px] text-[#353A37]/75">
+                                    Menyembunyikan tiket dari antrean operasional dan peta GIS utama tanpa menghilangkan histori Audit Log.
+                                </p>
+                                <input type="text" name="reason"
+                                    placeholder="Catatan pengarsipan (opsional, contoh: Duplikat laporan atau foto spam)..."
+                                    class="w-full px-3 py-1.5 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37]">
+                                <button type="submit"
+                                    class="px-4 py-2 rounded bg-[#353A37] hover:bg-[#263B36] text-white font-semibold text-xs transition">
+                                    Arsipkan Laporan
+                                </button>
+                            </form>
+                        @endif
+
+                        <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST"
+                            onsubmit="return confirm('Hapus permanen tiket {{ $report->ticket_code }} beserta berkas fotonya? Tindakan ini tidak dapat dibatalkan.')"
+                            class="p-3.5 rounded-lg bg-red-50/80 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            @csrf
+                            @method('DELETE')
+                            <div>
+                                <span class="font-bold text-red-900 uppercase block">2. Hapus Permanen Laporan Spam / Invalid</span>
+                                <p class="text-[11px] text-red-900/75 mt-0.5">
+                                    Menghapus data laporan tidak valid dan membersihkan file foto terkait dari penyimpanan.
+                                </p>
+                            </div>
+                            <button type="submit"
+                                class="px-4 py-2 rounded bg-red-700 hover:bg-red-800 text-white font-semibold text-xs transition shrink-0">
+                                Hapus Permanen
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- KOLOM KANAN (5 Kolom: Peta Titik GPS + Radius 30m, Haversine Proximity, & Audit Log Tiket) -->
