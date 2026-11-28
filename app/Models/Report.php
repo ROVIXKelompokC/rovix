@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Report extends Model
 {
@@ -21,6 +22,8 @@ class Report extends Model
         'ai_validation',
         'ai_confidence',
         'status',
+        'archived_at',
+        'archive_reason',
     ];
 
     protected function casts(): array
@@ -30,7 +33,18 @@ class Report extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'ai_confidence' => 'float',
+            'archived_at' => 'datetime',
         ];
+    }
+
+    public static function supportsArchiving(): bool
+    {
+        return Schema::hasTable('reports') && Schema::hasColumn('reports', 'archived_at');
+    }
+
+    public function getIsArchivedAttribute(): bool
+    {
+        return ! is_null($this->attributes['archived_at'] ?? null);
     }
 
     public function getStatusLabelAttribute(): string

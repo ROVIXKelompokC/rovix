@@ -145,6 +145,10 @@
                         class="px-2.5 py-1 rounded border transition {{ request('status') === 'rejected' ? 'bg-red-700 text-white border-red-700 font-semibold' : 'bg-[#E9E5DA] text-red-800 border-red-700/25 hover:bg-red-500/15' }}">
                         Rejected ({{ $stats['rejected'] }})
                     </a>
+                    <a href="{{ route('admin.verification.index', array_merge(request()->except('page'), ['status' => 'archived'])) }}"
+                        class="px-2.5 py-1 rounded border transition {{ request('status') === 'archived' ? 'bg-[#353A37] text-white border-[#353A37] font-semibold' : 'bg-[#E9E5DA] text-[#353A37] border-[#263B36]/20 hover:bg-[#353A37]/15' }}">
+                        Arsip Invalid ({{ $stats['archived'] ?? 0 }})
+                    </a>
                 </div>
             </div>
 
@@ -165,6 +169,7 @@
                         <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress (SPK Berjalan)</option>
                         <option value="resolved" {{ request('status') === 'resolved' ? 'selected' : '' }}>Resolved (Selesai)</option>
                         <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected (Ditolak/Spam)</option>
+                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Arsip Invalid / Duplikat</option>
                     </select>
                 </div>
 
@@ -365,7 +370,24 @@
                                         Detail
                                     </a>
 
-                                    @if($report->status === 'submitted')
+                                    @if($report->is_archived)
+                                        <form action="{{ route('admin.verification.restore', $report->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit"
+                                                class="px-2.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded text-xs font-semibold transition">
+                                                Pulihkan
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST" class="inline"
+                                            onsubmit="return confirm('Hapus permanen laporan tidak valid {{ $report->ticket_code }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="px-2.5 py-1.5 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-semibold transition">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @elseif($report->status === 'submitted')
                                         <button type="button"
                                             onclick="openApproveModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
                                             class="px-2.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded text-xs font-semibold transition">
@@ -377,6 +399,29 @@
                                             class="px-2.5 py-1.5 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded text-xs font-semibold transition">
                                             Reject
                                         </button>
+                                    @elseif(in_array($report->status, ['verified', 'rejected'], true) && !$report->workOrder)
+                                        <a href="{{ route('admin.verification.edit', $report->id) }}"
+                                            class="px-2.5 py-1.5 bg-amber-600/20 hover:bg-amber-600/35 text-amber-950 border border-amber-700/30 rounded text-xs font-semibold transition">
+                                            Ubah Status
+                                        </a>
+                                        @if($report->status === 'rejected')
+                                            <form action="{{ route('admin.verification.archive', $report->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="px-2.5 py-1.5 bg-[#353A37] hover:bg-[#263B36] text-white rounded text-xs font-semibold transition">
+                                                    Arsipkan
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST" class="inline"
+                                                onsubmit="return confirm('Hapus permanen laporan ditolak {{ $report->ticket_code }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="px-2.5 py-1.5 bg-red-700 hover:bg-red-800 text-white rounded text-xs font-semibold transition">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
                                 </div>
                             </td>

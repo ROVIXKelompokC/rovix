@@ -60,6 +60,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            @if(!in_array($report->status, ['in_progress', 'resolved'], true) && !$report->workOrder)
+                <a href="{{ route('admin.verification.edit', $report->id) }}"
+                    class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-950 border border-amber-700/30 rounded text-xs font-semibold transition">
+                    &#9998; Ubah Status / Triage
+                </a>
+            @endif
             <a target="_blank"
                 href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}"
                 class="px-3 py-1.5 bg-[#E9E5DA] hover:bg-[#A7B5A0]/35 text-[#263B36] border border-[#263B36]/20 rounded text-xs font-semibold transition">
@@ -270,6 +276,78 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Panel Arsip & Hapus Laporan Tidak Valid / Duplikat (SCRUM-66) -->
+            @if(in_array($report->status, ['submitted', 'rejected'], true) && !$report->workOrder)
+                <div class="bg-[#F4F1EA] rounded-lg border border-red-800/25 overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-red-800/15 bg-red-900/5 flex items-center justify-between">
+                        <h3 class="font-bold text-red-900 text-xs uppercase tracking-wider">
+                            Manajemen Arsip & Hapus Laporan Invalid / Duplikat (SCRUM-66)
+                        </h3>
+                        @if($report->is_archived)
+                            <span class="px-2 py-0.5 rounded bg-[#353A37] text-white font-mono-tech text-[10px] font-semibold">
+                                DIARSIPKAN • {{ $report->archived_at?->format('d/m/Y H:i') }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="p-4 space-y-3 text-xs">
+                        @if($report->is_archived)
+                            <div class="p-3 rounded bg-[#E9E5DA] border border-[#263B36]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-bold text-[#263B36]">Laporan ini sedang berada di dalam Arsip Invalid/Duplikat.</p>
+                                    @if($report->archive_reason)
+                                        <p class="text-[11px] text-[#353A37]/80 mt-0.5">Alasan arsip: {{ $report->archive_reason }}</p>
+                                    @endif
+                                </div>
+                                <form action="{{ route('admin.verification.restore', $report->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit"
+                                        class="px-3.5 py-2 rounded bg-[#263B36] hover:bg-[#1d2e2a] text-white font-semibold text-xs transition shrink-0">
+                                        Pulihkan ke Antrean
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <form action="{{ route('admin.verification.archive', $report->id) }}" method="POST"
+                                class="p-3.5 rounded-lg bg-[#E9E5DA]/75 border border-[#263B36]/20 space-y-2.5">
+                                @csrf
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-[#263B36] uppercase">1. Arsipkan Laporan Tidak Valid / Duplikat</span>
+                                    <span class="px-2 py-0.5 rounded bg-[#353A37] text-white font-mono-tech text-[10px]">ARCHIVE</span>
+                                </div>
+                                <p class="text-[11px] text-[#353A37]/75">
+                                    Menyembunyikan tiket dari antrean operasional dan peta GIS utama tanpa menghilangkan histori Audit Log.
+                                </p>
+                                <input type="text" name="reason"
+                                    placeholder="Catatan pengarsipan (opsional, contoh: Duplikat laporan atau foto spam)..."
+                                    class="w-full px-3 py-1.5 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37]">
+                                <button type="submit"
+                                    class="px-4 py-2 rounded bg-[#353A37] hover:bg-[#263B36] text-white font-semibold text-xs transition">
+                                    Arsipkan Laporan
+                                </button>
+                            </form>
+                        @endif
+
+                        <form action="{{ route('admin.verification.destroy', $report->id) }}" method="POST"
+                            onsubmit="return confirm('Hapus permanen tiket {{ $report->ticket_code }} beserta berkas fotonya? Tindakan ini tidak dapat dibatalkan.')"
+                            class="p-3.5 rounded-lg bg-red-50/80 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            @csrf
+                            @method('DELETE')
+                            <div>
+                                <span class="font-bold text-red-900 uppercase block">2. Hapus Permanen Laporan Spam / Invalid</span>
+                                <p class="text-[11px] text-red-900/75 mt-0.5">
+                                    Menghapus data laporan tidak valid dan membersihkan file foto terkait dari penyimpanan.
+                                </p>
+                            </div>
+                            <button type="submit"
+                                class="px-4 py-2 rounded bg-red-700 hover:bg-red-800 text-white font-semibold text-xs transition shrink-0">
+                                Hapus Permanen
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- KOLOM KANAN (5 Kolom: Peta Titik GPS + Radius 30m, Haversine Proximity, & Audit Log Tiket) -->
@@ -302,20 +380,34 @@
                 @if($nearbyReports->isNotEmpty())
                     <div class="space-y-2 text-xs">
                         @foreach($nearbyReports as $nearby)
-                            <div class="p-3 rounded bg-amber-500/15 border border-amber-700/30 flex items-center justify-between gap-2">
-                                <div>
-                                    <a href="{{ route('admin.verification.show', $nearby->id) }}"
-                                        class="font-mono-tech font-bold text-[#263B36] hover:text-[#C76B45] underline">
-                                        {{ $nearby->ticket_code }}
-                                    </a>
-                                    <p class="text-[11px] text-[#353A37] line-clamp-1">{{ $nearby->description }}</p>
-                                    <span class="font-mono-tech text-[10px] uppercase text-amber-900 font-semibold">
-                                        Status: {{ $nearby->status }}
+                            <div class="p-3 rounded bg-amber-500/15 border border-amber-700/30 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <a href="{{ route('admin.verification.show', $nearby->id) }}"
+                                            class="font-mono-tech font-bold text-[#263B36] hover:text-[#C76B45] underline">
+                                            {{ $nearby->ticket_code }}
+                                        </a>
+                                        <p class="text-[11px] text-[#353A37] line-clamp-1">{{ $nearby->description }}</p>
+                                        <span class="font-mono-tech text-[10px] uppercase text-amber-900 font-semibold">
+                                            Status: {{ $nearby->status }}
+                                        </span>
+                                    </div>
+                                    <span class="px-2 py-1 rounded bg-[#C76B45] text-white font-mono-tech font-bold text-[11px] shrink-0">
+                                        {{ $nearby->distance_meters }} m
                                     </span>
                                 </div>
-                                <span class="px-2 py-1 rounded bg-[#C76B45] text-white font-mono-tech font-bold text-[11px] shrink-0">
-                                    {{ $nearby->distance_meters }} m
-                                </span>
+                                @if(!in_array($report->status, ['in_progress', 'resolved', 'rejected'], true) && !$report->workOrder)
+                                    <form action="{{ route('admin.verification.merge', $report->id) }}" method="POST"
+                                        onsubmit="return confirm('Gabungkan tiket ini sebagai duplikat ke {{ $nearby->ticket_code }}?')">
+                                        @csrf
+                                        <input type="hidden" name="target_report_id" value="{{ $nearby->id }}">
+                                        <input type="hidden" name="notes" value="Duplikat lokasi dalam radius {{ $nearby->distance_meters }}m">
+                                        <button type="submit"
+                                            class="w-full py-1 px-2.5 rounded bg-[#263B36] hover:bg-[#1d2e2a] text-[#E9E5DA] font-mono-tech text-[10px] font-semibold transition">
+                                            Merge Duplikat ke {{ $nearby->ticket_code }}
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         @endforeach
                     </div>
