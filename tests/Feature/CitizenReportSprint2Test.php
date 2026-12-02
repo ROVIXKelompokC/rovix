@@ -394,4 +394,52 @@ class CitizenReportSprint2Test extends TestCase
             'id' => $report->id,
         ]);
     }
+
+    public function test_edit_and_show_pages_display_30m_proximity_alert_when_another_active_report_is_nearby(): void
+    {
+        $nearbyActive = $this->makeReport([
+            'user_id' => $this->otherWarga->id,
+            'ticket_code' => 'RVX-2026-NEAR1',
+            'status' => 'verified',
+            'latitude' => -6.30720000,
+            'longitude' => 106.83980000,
+        ]);
+
+        $farActive = $this->makeReport([
+            'user_id' => $this->otherWarga->id,
+            'ticket_code' => 'RVX-2026-FAR99',
+            'status' => 'verified',
+            'latitude' => -6.32500000,
+            'longitude' => 106.86000000,
+        ]);
+
+        // Sekitar ~10.5 meter dari $nearbyActive (< 30m FR-04)
+        $myReport = $this->makeReport([
+            'user_id' => $this->warga->id,
+            'ticket_code' => 'RVX-2026-MY54',
+            'status' => 'submitted',
+            'latitude' => -6.30728000,
+            'longitude' => 106.83985000,
+        ]);
+
+        $editResponse = $this->actingAs($this->warga)
+            ->get(route('warga.reports.edit', $myReport->id));
+
+        $editResponse->assertOk();
+        $editResponse->assertViewHas('nearbyReports', function ($collection) use ($nearbyActive, $farActive, $myReport) {
+            return $collection !== null
+                && $collection->contains('id', $nearbyActive->id)
+                && ! $collection->contains('id', $farActive->id)
+                && ! $collection->contains('id', $myReport->id);
+        });
+        $editResponse->assertSee('Peringatan Kedekatan Lokasi (Radius 30m)');
+        $editResponse->assertSee('RVX-2026-NEAR1');
+
+        $showResponse = $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $myReport->id));
+
+        $showResponse->assertOk();
+        $showResponse->assertViewHas('nearbyReports', fn ($collection) => $collection->contains('id', $nearbyActive->id));
+        $showResponse->assertSee('RVX-2026-NEAR1');
+    }
 }

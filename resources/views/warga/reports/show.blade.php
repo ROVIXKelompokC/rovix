@@ -328,6 +328,23 @@
                     <span>Koordinat Presisi:</span>
                     <span class="font-bold text-[#263B36]">{{ $report->latitude }}, {{ $report->longitude }}</span>
                 </div>
+
+                @if(isset($nearbyReports) && $nearbyReports->isNotEmpty())
+                <div class="mt-2.5 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-amber-900">Peringatan Kedekatan Lokasi (Radius 30m)</p>
+                            <p class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                                Terdapat {{ $nearbyReports->count() }} laporan aktif lain dalam radius &le; 30 meter:
+                                @foreach($nearbyReports as $near)
+                                    <span class="font-mono-tech font-bold">{{ $near->ticket_code }}</span> ({{ number_format((float) $near->distance_meters, 1) }}m){{ !$loop->last ? ', ' : '.' }}
+                                @endforeach
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                @endif
             </div>
 
             <!-- Disposisi SPK Lapangan (Jika sudah ditugaskan) -->

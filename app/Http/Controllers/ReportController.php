@@ -7,6 +7,7 @@ use App\Models\District;
 use App\Models\Report;
 use App\Models\ReportCategory;
 use App\Services\AIServiceAdapter;
+use App\Services\HaversineService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -172,7 +173,7 @@ class ReportController extends Controller
      * Menampilkan informasi komprehensif status tiket, hasil validasi AI Vision,
      * koordinat lokasi peta GIS, progres disposisi SPK teknis, dan timeline audit log.
      */
-    public function show($id)
+    public function show($id, HaversineService $haversineService)
     {
         $report = Report::with([
             'user',
@@ -188,7 +189,15 @@ class ReportController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk melihat rincian tiket laporan ini.');
         }
 
-        return view('warga.reports.show', compact('report'));
+        // FR-04: Deteksi kedekatan radius laporan aktif (< 30 meter) menggunakan HaversineService
+        $nearbyReports = $haversineService->findNearbyActiveReports(
+            (float) $report->latitude,
+            (float) $report->longitude,
+            HaversineService::DEFAULT_RADIUS_METERS,
+            (int) $report->id
+        );
+
+        return view('warga.reports.show', compact('report', 'nearbyReports'));
     }
 
     /**
@@ -196,7 +205,7 @@ class ReportController extends Controller
      * Menampilkan formulir edit laporan yang terisi otomatis dengan data laporan lama
      * khusus untuk laporan milik warga sendiri yang masih berstatus submitted.
      */
-    public function edit($id)
+    public function edit($id, HaversineService $haversineService)
     {
         $report = Report::with(['district', 'category'])->findOrFail($id);
 
@@ -213,7 +222,20 @@ class ReportController extends Controller
         $categories = ReportCategory::orderBy('severity_level', 'desc')->get();
         $districts = District::orderBy('name')->get();
 
-        return view('warga.reports.edit', compact('report', 'categories', 'districts', 'user'));
+        // FR-04: Deteksi kedekatan radius laporan aktif (< 30 meter) di sekitar titik saat ini
+        $nearbyReports = $haversineService->findNearbyActiveReports(
+            (float) $report->latitude,
+            (float) $report->longitude,
+            HaversineService::DEFAULT_RADIUS_METERS,
+            (int) $report->id
+        );
+
+        $activePointsForProximity = Report::query()
+            ->whereIn('status', ['submitted', 'verified', 'in_progress'])
+            ->where('id', '!=', $report->id)
+            ->get(['id', 'ticket_code', 'latitude', 'longitude', 'status']);
+
+        return view('warga.reports.edit', compact('report', 'categories', 'districts', 'user', 'nearbyReports', 'activePointsForProximity'));
     }
 
     /**

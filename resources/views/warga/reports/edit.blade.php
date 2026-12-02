@@ -186,6 +186,25 @@
                 Geser pin merah pada peta atau klik titik baru untuk memperbaiki koordinat lokasi kerusakan jalan.
             </p>
 
+            <!-- FR-04: Peringatan Kedekatan Radius Laporan (< 30m Proximity Alert) -->
+            <div id="proximityAlertBox" class="{{ isset($nearbyReports) && $nearbyReports->isNotEmpty() ? '' : 'hidden' }} mb-3 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs">
+                <div class="flex items-start gap-2">
+                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-amber-900">Peringatan Kedekatan Lokasi (Radius 30m)</p>
+                        <p id="proximityAlertList" class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                            @if(isset($nearbyReports) && $nearbyReports->isNotEmpty())
+                                Terdeteksi {{ $nearbyReports->count() }} laporan aktif berdekatan:
+                                @foreach($nearbyReports as $near)
+                                    <span class="font-mono-tech font-bold">{{ $near->ticket_code }}</span> ({{ number_format((float) $near->distance_meters, 1) }}m){{ !$loop->last ? ', ' : '.' }}
+                                @endforeach
+                                Pastikan laporan Anda bukan duplikasi di titik yang sama.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <div id="mapPickerEdit" class="w-full h-72 sm:h-80 rounded-lg border border-[#263B36]/25 shadow-inner z-10"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
@@ -366,9 +385,42 @@
 
         marker.bindPopup('<strong style="font-family:sans-serif;font-size:12px;">Titik Lokasi Aduan</strong><br><span style="font-size:11px;font-family:monospace;">Geser pin atau klik peta untuk perbaiki lokasi</span>').openPopup();
 
+        const activePoints = @json($activePointsForProximity ?? []);
+        const proximityBox = document.getElementById('proximityAlertBox');
+        const proximityList = document.getElementById('proximityAlertList');
+
+        function haversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function checkProximity(lat, lng) {
+            if (!proximityBox || !proximityList || !Array.isArray(activePoints)) return;
+            const matches = activePoints
+                .map(p => ({ ...p, dist: haversineMeters(lat, lng, parseFloat(p.latitude), parseFloat(p.longitude)) }))
+                .filter(p => !isNaN(p.dist) && p.dist <= 30)
+                .sort((a, b) => a.dist - b.dist);
+
+            if (matches.length > 0) {
+                const summary = matches.map(m => `${m.ticket_code} (${m.dist.toFixed(1)}m)`).join(', ');
+                proximityList.textContent = `Terdeteksi ${matches.length} laporan aktif berdekatan: ${summary}. Pastikan laporan Anda bukan duplikasi di titik yang sama.`;
+                proximityBox.classList.remove('hidden');
+            } else {
+                proximityBox.classList.add('hidden');
+            }
+        }
+
         function updateInputs(lat, lng) {
-            latInput.value = parseFloat(lat).toFixed(8);
-            lngInput.value = parseFloat(lng).toFixed(8);
+            const parsedLat = parseFloat(lat);
+            const parsedLng = parseFloat(lng);
+            latInput.value = parsedLat.toFixed(8);
+            lngInput.value = parsedLng.toFixed(8);
+            checkProximity(parsedLat, parsedLng);
         }
 
         marker.on('dragend', function (e) {
