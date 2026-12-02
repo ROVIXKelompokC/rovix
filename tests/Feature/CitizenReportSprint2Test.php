@@ -261,4 +261,137 @@ class CitizenReportSprint2Test extends TestCase
                 'longitude',
             ]);
     }
+
+    public function test_warga_views_render_confirmation_modal_and_cancel_trigger_only_for_submitted_reports(): void
+    {
+        $submitted = $this->makeReport([
+            'ticket_code' => 'RVX-2026-5801',
+            'status' => 'submitted',
+        ]);
+
+        $verified = $this->makeReport([
+            'ticket_code' => 'RVX-2026-5802',
+            'status' => 'verified',
+        ]);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.index'))
+            ->assertOk()
+            ->assertSee('id="cancelReportModal"', false)
+            ->assertSee("openCancelReportModal({$submitted->id},", false)
+            ->assertDontSee("openCancelReportModal({$verified->id},", false);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $submitted->id))
+            ->assertOk()
+            ->assertSee('id="cancelReportModal"', false)
+            ->assertSee("openCancelReportModal({$submitted->id},", false);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $verified->id))
+            ->assertOk()
+            ->assertDontSee("openCancelReportModal({$verified->id},", false);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.dashboard'))
+            ->assertOk()
+            ->assertSee('id="cancelReportModal"', false)
+            ->assertSee("openCancelReportModal({$submitted->id},", false)
+            ->assertDontSee("openCancelReportModal({$verified->id},", false);
+    }
+
+    public function test_warga_can_soft_delete_own_submitted_report_and_it_disappears_from_active_history(): void
+    {
+        $submitted = $this->makeReport([
+            'ticket_code' => 'RVX-2026-5803',
+            'description' => 'Laporan salah kirim titik koordinat yang ingin dibatalkan warga.',
+            'status' => 'submitted',
+        ]);
+
+        $activeVerified = $this->makeReport([
+            'ticket_code' => 'RVX-2026-5804',
+            'description' => 'Laporan aktif yang sudah diverifikasi dinas.',
+            'status' => 'verified',
+        ]);
+
+        $response = $this->actingAs($this->warga)
+            ->delete("/warga/reports/{$submitted->id}");
+
+        $response->assertRedirect(route('warga.reports.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertSoftDeleted('reports', [
+            'id' => $submitted->id,
+        ]);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'report_id' => $submitted->id,
+            'user_id' => $this->warga->id,
+            'action_name' => 'PEMBATALAN_LAPORAN_WARGA',
+            'previous_status' => 'submitted',
+            'new_status' => 'cancelled',
+        ]);
+
+        // Request pertama menampilkan flash sukses namun kartu laporan sudah hilang dari koleksi aktif
+        $indexResponse = $this->actingAs($this->warga)
+            ->get(route('warga.reports.index'));
+
+        $indexResponse->assertOk();
+        $indexResponse->assertDontSee('Laporan salah kirim titik koordinat yang ingin dibatalkan warga.');
+        $indexResponse->assertSee('RVX-2026-5804');
+        $indexResponse->assertViewHas('reports', fn ($paginator) => ! $paginator->getCollection()->contains('id', $submitted->id));
+        $indexResponse->assertViewHas('stats', function (array $stats) {
+            return $stats['total'] === 1 && $stats['submitted'] === 0;
+        });
+
+        // Request berikutnya setelah flash session habis benar-benar bersih dari kode tiket yang dihapus
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.index'))
+            ->assertOk()
+            ->assertDontSee('RVX-2026-5803')
+            ->assertSee('RVX-2026-5804');
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.dashboard'))
+            ->assertOk()
+            ->assertDontSee('RVX-2026-5803')
+            ->assertSee('RVX-2026-5804');
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $submitted->id))
+            ->assertNotFound();
+    }
+
+    public function test_warga_cannot_delete_own_report_when_status_is_not_submitted(): void
+    {
+        foreach (['verified', 'in_progress', 'resolved', 'rejected'] as $lockedStatus) {
+            $report = $this->makeReport([
+                'status' => $lockedStatus,
+            ]);
+
+            $this->actingAs($this->warga)
+                ->delete("/warga/reports/{$report->id}")
+                ->assertRedirect(route('warga.reports.show', $report->id))
+                ->assertSessionHas('error');
+
+            $this->assertNotSoftDeleted('reports', [
+                'id' => $report->id,
+            ]);
+        }
+    }
+
+    public function test_other_warga_cannot_delete_someone_elses_submitted_report(): void
+    {
+        $report = $this->makeReport([
+            'status' => 'submitted',
+        ]);
+
+        $this->actingAs($this->otherWarga)
+            ->delete("/warga/reports/{$report->id}")
+            ->assertForbidden();
+
+        $this->assertNotSoftDeleted('reports', [
+            'id' => $report->id,
+        ]);
+    }
 }

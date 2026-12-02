@@ -107,12 +107,13 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('petu
 Route::middleware(['auth', 'role:warga,admin'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'wargaDashboard'])->name('dashboard');
 
-    // SCRUM-6, SCRUM-7, & SCRUM-54: Pengajuan, Riwayat, & Edit Laporan Aduan Warga
+    // SCRUM-6, SCRUM-7, SCRUM-54, & SCRUM-58: Pengajuan, Riwayat, Edit, & Pembatalan Laporan Aduan Warga
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/create', [ReportController::class, 'create'])->name('reports.create');
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
     Route::get('/reports/{id}/edit', [ReportController::class, 'edit'])->name('reports.edit');
     Route::match(['put', 'patch'], '/reports/{id}', [ReportController::class, 'update'])->name('reports.update');
+    Route::delete('/reports/{id}', [ReportController::class, 'destroy'])->name('reports.destroy');
     Route::get('/reports/{id}', [ReportController::class, 'show'])->name('reports.show');
 
     // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46 & SCRUM-50)

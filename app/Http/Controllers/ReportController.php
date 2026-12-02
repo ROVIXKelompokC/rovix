@@ -314,5 +314,47 @@ class ReportController extends Controller
         return redirect()->route('warga.reports.show', $report->id)
             ->with('success', "Perubahan data laporan aduan [{$report->ticket_code}] berhasil disimpan!");
     }
+
+    /**
+     * SCRUM-58: Hapus / Batalkan Laporan Aduan Warga (Soft Delete)
+     * Membatalkan laporan milik warga sendiri yang masih berstatus submitted
+     * menggunakan mekanisme Soft Delete agar tidak diproses dinas dan hilang dari riwayat aktif.
+     */
+    public function destroy($id)
+    {
+        $report = Report::findOrFail($id);
+
+        if ((int) $report->user_id !== (int) Auth::id()) {
+            abort(403, 'Anda hanya diperbolehkan menghapus atau membatalkan laporan milik Anda sendiri.');
+        }
+
+        if ($report->status !== 'submitted') {
+            return redirect()->route('warga.reports.show', $report->id)
+                ->with('error', "Laporan [{$report->ticket_code}] sudah berstatus {$report->status_label} dan tidak dapat dibatalkan.");
+        }
+
+        $ticketCode = $report->ticket_code;
+
+        DB::transaction(function () use ($report) {
+            if (Report::supportsArchiving()) {
+                $report->archive_reason = 'Dibatalkan oleh warga pelapor sebelum diverifikasi dinas';
+                $report->save();
+            }
+
+            AuditLog::create([
+                'report_id' => $report->id,
+                'user_id' => Auth::id(),
+                'action_name' => 'PEMBATALAN_LAPORAN_WARGA',
+                'previous_status' => 'submitted',
+                'new_status' => 'cancelled',
+                'created_at' => now(),
+            ]);
+
+            $report->delete();
+        });
+
+        return redirect()->route('warga.reports.index')
+            ->with('success', "Laporan aduan [{$ticketCode}] berhasil dibatalkan dan dihapus dari daftar riwayat aktif.");
+    }
 }
 
