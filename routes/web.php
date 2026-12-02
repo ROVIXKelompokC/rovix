@@ -82,8 +82,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/categories/create', [ReportCategoryController::class, 'create'])->name('categories.create');
     Route::post('/categories', [ReportCategoryController::class, 'store'])->name('categories.store');
 
-    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46 & SCRUM-50)
+    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46, SCRUM-50, & SCRUM-98 Moderasi Delete)
     Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
+    Route::delete('/ratings/{id}', [RatingController::class, 'destroy'])->name('ratings.destroy');
 });
 
 // =========================================================================
@@ -116,15 +117,21 @@ Route::middleware(['auth', 'role:warga,admin'])->prefix('warga')->name('warga.')
     Route::delete('/reports/{id}', [ReportController::class, 'destroy'])->name('reports.destroy');
     Route::get('/reports/{id}', [ReportController::class, 'show'])->name('reports.show');
 
-    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46 & SCRUM-50)
+    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46, SCRUM-50, SCRUM-94 Update, & SCRUM-98 Delete)
     Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
+    Route::get('/ratings/{id}/edit', [RatingController::class, 'edit'])->name('ratings.edit');
+    Route::match(['put', 'patch'], '/ratings/{id}', [RatingController::class, 'update'])->name('ratings.update');
+    Route::delete('/ratings/{id}', [RatingController::class, 'destroy'])->name('ratings.destroy');
 });
 
 // ==================================================
-// Modul Rating & Evaluasi Warga (Naswa - SCRUM-46 & SCRUM-50)
+// Modul Rating & Evaluasi Warga (Naswa - SCRUM-46, SCRUM-50, SCRUM-94, & SCRUM-98)
 // ==================================================
 Route::middleware('auth')->group(function () {
     Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
     Route::get('/reports/{report}/rate', [RatingController::class, 'create'])->name('ratings.create');
     Route::post('/ratings', [RatingController::class, 'store'])->name('ratings.store');
+    Route::get('/ratings/{id}/edit', [RatingController::class, 'edit'])->name('ratings.edit');
+    Route::match(['put', 'patch'], '/ratings/{id}', [RatingController::class, 'update'])->name('ratings.update');
+    Route::delete('/ratings/{id}', [RatingController::class, 'destroy'])->name('ratings.destroy');
 });

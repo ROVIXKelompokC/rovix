@@ -51,10 +51,15 @@
                         <th class="px-4 py-2.5">Pelapor</th>
                         <th class="px-4 py-2.5">Skor Rating</th>
                         <th class="px-4 py-2.5">Ulasan Masyarakat</th>
+                        <th class="px-4 py-2.5">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#263B36]/10">
                     @forelse($ratings as $rating)
+                        @php
+                            $canEdit = auth()->check() && auth()->user()->role === 'warga' && auth()->id() === $rating->user_id;
+                            $canDelete = auth()->check() && ($canEdit || auth()->user()->role === 'admin');
+                        @endphp
                         <tr class="hover:bg-[#E9E5DA]/60">
                             <td class="px-4 py-3 font-mono-tech text-[11px] text-[#353A37] whitespace-nowrap">
                                 {{ $rating->created_at?->format('d/m/Y H:i') ?? '-' }}
@@ -74,10 +79,37 @@
                             <td class="px-4 py-3 text-[#353A37]">
                                 {{ $rating->review_text ?: '-' }}
                             </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                @if($canEdit || $canDelete)
+                                    <div class="flex items-center gap-1.5">
+                                        @if($canEdit)
+                                            <a href="{{ route('warga.ratings.edit', $rating->id) }}"
+                                               class="px-2.5 py-1 rounded bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/20 font-semibold transition">
+                                                Edit
+                                            </a>
+                                        @endif
+
+                                        @if($canDelete)
+                                            <form action="{{ auth()->user()->role === 'admin' ? route('admin.ratings.destroy', $rating->id) : route('warga.ratings.destroy', $rating->id) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus ulasan penilaian ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="px-2.5 py-1 rounded bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold transition">
+                                                    {{ auth()->user()->role === 'admin' ? 'Hapus (Moderasi)' : 'Hapus' }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-[#353A37]/40">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-[#353A37]/60">Belum ada ulasan yang dikirimkan.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-[#353A37]/60">Belum ada ulasan yang dikirimkan.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -85,4 +117,4 @@
         </div>
     </div>
 </div>
-@endsection
+@endsection 
