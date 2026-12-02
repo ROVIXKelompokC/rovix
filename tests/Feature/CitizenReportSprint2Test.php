@@ -262,7 +262,7 @@ class CitizenReportSprint2Test extends TestCase
             ]);
     }
 
-    public function test_warga_views_render_confirmation_modal_and_cancel_trigger_only_for_submitted_reports(): void
+    public function test_edit_and_cancel_actions_only_appear_inside_detail_page_for_submitted_reports(): void
     {
         $submitted = $this->makeReport([
             'ticket_code' => 'RVX-2026-5801',
@@ -274,30 +274,34 @@ class CitizenReportSprint2Test extends TestCase
             'status' => 'verified',
         ]);
 
+        // Halaman daftar riwayat & dashboard warga tidak menampilkan tombol Edit/Batalkan di luar
         $this->actingAs($this->warga)
             ->get(route('warga.reports.index'))
             ->assertOk()
-            ->assertSee('id="cancelReportModal"', false)
-            ->assertSee("openCancelReportModal({$submitted->id},", false)
-            ->assertDontSee("openCancelReportModal({$verified->id},", false);
-
-        $this->actingAs($this->warga)
-            ->get(route('warga.reports.show', $submitted->id))
-            ->assertOk()
-            ->assertSee('id="cancelReportModal"', false)
-            ->assertSee("openCancelReportModal({$submitted->id},", false);
-
-        $this->actingAs($this->warga)
-            ->get(route('warga.reports.show', $verified->id))
-            ->assertOk()
-            ->assertDontSee("openCancelReportModal({$verified->id},", false);
+            ->assertDontSee('id="cancelReportModal"', false)
+            ->assertDontSee("openCancelReportModal(", false)
+            ->assertDontSee(route('warga.reports.edit', $submitted->id), false);
 
         $this->actingAs($this->warga)
             ->get(route('warga.dashboard'))
             ->assertOk()
+            ->assertDontSee('id="cancelReportModal"', false)
+            ->assertDontSee("openCancelReportModal(", false)
+            ->assertDontSee(route('warga.reports.edit', $submitted->id), false);
+
+        // Halaman Lihat Detail Tiket menampilkan Edit & Batalkan khusus untuk status submitted
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $submitted->id))
+            ->assertOk()
             ->assertSee('id="cancelReportModal"', false)
             ->assertSee("openCancelReportModal({$submitted->id},", false)
-            ->assertDontSee("openCancelReportModal({$verified->id},", false);
+            ->assertSee(route('warga.reports.edit', $submitted->id), false);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.reports.show', $verified->id))
+            ->assertOk()
+            ->assertDontSee("openCancelReportModal({$verified->id},", false)
+            ->assertDontSee(route('warga.reports.edit', $verified->id), false);
     }
 
     public function test_warga_can_soft_delete_own_submitted_report_and_it_disappears_from_active_history(): void
