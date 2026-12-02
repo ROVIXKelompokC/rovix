@@ -56,4 +56,46 @@ class DistrictController extends Controller
         $district = District::withCount(['users', 'reports'])->findOrFail($id);
         return view('districts.show', compact('district'));
     }
+
+    // UPDATE (SCRUM-78 / SCRUM-79): Form edit data wilayah kecamatan
+    public function edit($id)
+    {
+        $district = District::findOrFail($id);
+        return view('districts.edit', compact('district'));
+    }
+
+    // UPDATE (SCRUM-78 / SCRUM-80 / SCRUM-81): Simpan perubahan data wilayah
+    public function update(Request $request, $id)
+    {
+        $district = District::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'city_code' => 'required|string|max:50|unique:districts,city_code,' . $district->id,
+        ]);
+
+        $district->update([
+            'name' => $request->name,
+            'city_code' => strtoupper($request->city_code),
+        ]);
+
+        return redirect()->route('admin.districts.index')
+            ->with('success', 'Data wilayah kecamatan berhasil diperbarui!');
+    }
+
+    // DELETE (SCRUM-82 / SCRUM-84 / SCRUM-85): Hapus data wilayah dengan cek relasi aktif
+    public function destroy($id)
+    {
+        $district = District::withCount(['users', 'reports'])->findOrFail($id);
+
+        if ($district->users_count > 0 || $district->reports_count > 0) {
+            return redirect()->route('admin.districts.index')
+                ->with('error', 'Wilayah tidak dapat dihapus karena masih memiliki data petugas atau laporan aktif!');
+        }
+
+        $district->delete();
+
+        return redirect()->route('admin.districts.index')
+            ->with('success', 'Data wilayah kecamatan berhasil dihapus!');
+    }
 }
