@@ -17,8 +17,17 @@
             <span class="font-mono-tech font-bold text-[#C76B45]">{{ $report->ticket_code }}</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-mono-tech text-[#353A37]/70">Dibuat: {{ $report->created_at?->format('d/m/Y H:i') }} WIB</span>
+            @if($report->updated_at && $report->created_at && $report->updated_at->gt($report->created_at))
+                <span class="text-xs font-mono-tech text-[#C76B45] font-semibold">• Diperbarui: {{ $report->updated_at->format('d/m/Y H:i') }} WIB</span>
+            @endif
+            @if($report->status === 'submitted' && (int) $report->user_id === (int) auth()->id())
+                <a href="{{ route('warga.reports.edit', $report->id) }}" class="px-3 py-1.5 rounded text-xs font-bold bg-white hover:bg-[#263B36] text-[#263B36] hover:text-white border border-[#263B36]/30 transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Edit Laporan</span>
+                </a>
+            @endif
             <a href="{{ route('warga.reports.create') }}" class="px-3 py-1.5 rounded text-xs font-bold bg-[#C76B45] hover:bg-[#a95734] text-white transition flex items-center gap-1.5 shadow-sm">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Lapor Baru</span>

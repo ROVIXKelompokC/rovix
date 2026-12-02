@@ -10,6 +10,7 @@ use App\Services\AIServiceAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ReportController extends Controller
@@ -188,6 +189,130 @@ class ReportController extends Controller
         }
 
         return view('warga.reports.show', compact('report'));
+    }
+
+    /**
+     * SCRUM-54: Form Edit Laporan Aduan Warga (Menunggu Verifikasi)
+     * Menampilkan formulir edit laporan yang terisi otomatis dengan data laporan lama
+     * khusus untuk laporan milik warga sendiri yang masih berstatus submitted.
+     */
+    public function edit($id)
+    {
+        $report = Report::with(['district', 'category'])->findOrFail($id);
+
+        if ((int) $report->user_id !== (int) Auth::id()) {
+            abort(403, 'Anda hanya diperbolehkan mengubah laporan aduan milik Anda sendiri.');
+        }
+
+        if ($report->status !== 'submitted') {
+            return redirect()->route('warga.reports.show', $report->id)
+                ->with('error', "Laporan [{$report->ticket_code}] sudah berstatus {$report->status_label} dan tidak dapat diubah lagi.");
+        }
+
+        $user = Auth::user();
+        $categories = ReportCategory::orderBy('severity_level', 'desc')->get();
+        $districts = District::orderBy('name')->get();
+
+        return view('warga.reports.edit', compact('report', 'categories', 'districts', 'user'));
+    }
+
+    /**
+     * SCRUM-54: Simpan Perubahan Laporan Aduan Warga
+     * Memvalidasi dan memperbarui deskripsi, kategori, kecamatan, titik lokasi, atau foto
+     * selama laporan masih berstatus submitted, mencatat waktu perubahan (updated_at) & Audit Log.
+     */
+    public function update(Request $request, $id, AIServiceAdapter $aiService)
+    {
+        $report = Report::findOrFail($id);
+
+        if ((int) $report->user_id !== (int) Auth::id()) {
+            abort(403, 'Anda hanya diperbolehkan memperbarui laporan aduan milik Anda sendiri.');
+        }
+
+        if ($report->status !== 'submitted') {
+            return redirect()->route('warga.reports.show', $report->id)
+                ->with('error', "Laporan [{$report->ticket_code}] sudah berstatus {$report->status_label} dan tidak dapat diubah lagi.");
+        }
+
+        $validated = $request->validate([
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'description' => 'required_without:deskripsi|nullable|string|min:10|max:1000',
+            'deskripsi' => 'required_without:description|nullable|string|min:10|max:1000',
+            'category_id' => 'required|exists:report_categories,id',
+            'district_id' => 'required|exists:districts,id',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ], [
+            'photo.image' => 'Berkas foto harus berupa gambar valid.',
+            'foto.image' => 'Berkas foto harus berupa gambar valid.',
+            'photo.mimes' => 'Format foto harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'foto.mimes' => 'Format foto harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran berkas foto maksimal 10 MB.',
+            'foto.max' => 'Ukuran berkas foto maksimal 10 MB.',
+            'description.required_without' => 'Deskripsi kerusakan jalan wajib diisi.',
+            'deskripsi.required_without' => 'Deskripsi kerusakan jalan wajib diisi.',
+            'description.min' => 'Deskripsi laporan minimal 10 karakter agar memudahkan identifikasi oleh petugas.',
+            'deskripsi.min' => 'Deskripsi laporan minimal 10 karakter agar memudahkan identifikasi oleh petugas.',
+            'category_id.required' => 'Pilih jenis kategori kerusakan jalan.',
+            'category_id.exists' => 'Kategori kerusakan jalan yang dipilih tidak valid.',
+            'district_id.required' => 'Pilih wilayah kecamatan lokasi kerusakan.',
+            'district_id.exists' => 'Wilayah kecamatan yang dipilih tidak valid.',
+            'latitude.required' => 'Titik koordinat lintang (Latitude) wajib ditentukan.',
+            'longitude.required' => 'Titik koordinat bujur (Longitude) wajib ditentukan.',
+            'latitude.between' => 'Titik koordinat lintang tidak valid (-90 s/d 90).',
+            'longitude.between' => 'Titik koordinat bujur tidak valid (-180 s/d 180).',
+        ]);
+
+        $photoFile = $request->file('photo') ?? $request->file('foto');
+        $description = trim((string) ($validated['description'] ?? $validated['deskripsi'] ?? ''));
+
+        $updatePayload = [
+            'category_id' => $validated['category_id'],
+            'district_id' => $validated['district_id'],
+            'description' => $description,
+            'latitude' => $validated['latitude'],
+            'longitude' => $validated['longitude'],
+        ];
+
+        $oldPhotoPath = $report->photo_url;
+
+        if ($photoFile) {
+            $aiResult = $aiService->validateRoadDamageImage($photoFile);
+            $newPhotoPath = $photoFile->store('reports', 'public');
+
+            $updatePayload['photo_url'] = $newPhotoPath;
+            $updatePayload['ai_validation'] = (bool) ($aiResult['ai_validation'] ?? false);
+            $updatePayload['ai_confidence'] = (float) ($aiResult['ai_confidence'] ?? 0.00);
+        }
+
+        DB::transaction(function () use ($report, $updatePayload) {
+            $report->fill($updatePayload);
+            $report->updated_at = now();
+            $report->save();
+
+            AuditLog::create([
+                'report_id' => $report->id,
+                'user_id' => Auth::id(),
+                'action_name' => 'PERUBAHAN_LAPORAN_WARGA',
+                'previous_status' => 'submitted',
+                'new_status' => 'submitted',
+                'created_at' => now(),
+            ]);
+        });
+
+        if (
+            $photoFile
+            && ! empty($oldPhotoPath)
+            && ! str_starts_with((string) $oldPhotoPath, 'http')
+            && ! str_starts_with((string) $oldPhotoPath, 'reports/sample-')
+            && Storage::disk('public')->exists($oldPhotoPath)
+        ) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
+
+        return redirect()->route('warga.reports.show', $report->id)
+            ->with('success', "Perubahan data laporan aduan [{$report->ticket_code}] berhasil disimpan!");
     }
 }
 
