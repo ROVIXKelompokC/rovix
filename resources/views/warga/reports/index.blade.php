@@ -125,6 +125,11 @@
                         <span class="text-[11px] font-mono-tech text-[#353A37]/70">
                             {{ $report->created_at?->format('d/m/Y H:i') }} WIB
                         </span>
+                        @if($report->updated_at && $report->created_at && $report->updated_at->gt($report->created_at))
+                            <span class="text-[10px] font-mono-tech text-[#C76B45] font-medium">
+                                • Diperbarui {{ $report->updated_at->format('d/m/Y H:i') }}
+                            </span>
+                        @endif
                         <span class="px-2 py-0.5 text-[10px] font-mono-tech font-semibold rounded bg-[#A7B5A0]/25 text-[#263B36] border border-[#A7B5A0]/40">
                             {{ $report->district->name ?? 'Kecamatan' }}
                         </span>

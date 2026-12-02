@@ -17,8 +17,23 @@
             <span class="font-mono-tech font-bold text-[#C76B45]">{{ $report->ticket_code }}</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-mono-tech text-[#353A37]/70">Dibuat: {{ $report->created_at?->format('d/m/Y H:i') }} WIB</span>
+            @if($report->updated_at && $report->created_at && $report->updated_at->gt($report->created_at))
+                <span class="text-xs font-mono-tech text-[#C76B45] font-semibold">• Diperbarui: {{ $report->updated_at->format('d/m/Y H:i') }} WIB</span>
+            @endif
+            @if($report->status === 'submitted' && (int) $report->user_id === (int) auth()->id())
+                <a href="{{ route('warga.reports.edit', $report->id) }}" class="px-3 py-1.5 rounded text-xs font-bold bg-white hover:bg-[#263B36] text-[#263B36] hover:text-white border border-[#263B36]/30 transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Edit Laporan</span>
+                </a>
+                <button type="button"
+                    onclick="openCancelReportModal({{ $report->id }}, @js($report->ticket_code), @js(\Illuminate\Support\Str::limit($report->description, 120)))"
+                    class="px-3 py-1.5 rounded text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-300 transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>Batalkan Laporan</span>
+                </button>
+            @endif
             <a href="{{ route('warga.reports.create') }}" class="px-3 py-1.5 rounded text-xs font-bold bg-[#C76B45] hover:bg-[#a95734] text-white transition flex items-center gap-1.5 shadow-sm">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Lapor Baru</span>
@@ -313,6 +328,23 @@
                     <span>Koordinat Presisi:</span>
                     <span class="font-bold text-[#263B36]">{{ $report->latitude }}, {{ $report->longitude }}</span>
                 </div>
+
+                @if(isset($nearbyReports) && $nearbyReports->isNotEmpty())
+                <div class="mt-2.5 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-950 text-xs">
+                    <div class="flex items-start gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-amber-900">Peringatan Kedekatan Lokasi (Radius 30m)</p>
+                            <p class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                                Terdapat {{ $nearbyReports->count() }} laporan aktif lain dalam radius &le; 30 meter:
+                                @foreach($nearbyReports as $near)
+                                    <span class="font-mono-tech font-bold">{{ $near->ticket_code }}</span> ({{ number_format((float) $near->distance_meters, 1) }}m){{ !$loop->last ? ', ' : '.' }}
+                                @endforeach
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                @endif
             </div>
 
             <!-- Disposisi SPK Lapangan (Jika sudah ditugaskan) -->
@@ -449,5 +481,7 @@
         window.addEventListener('resize', () => mapShow.invalidateSize());
     });
 </script>
+
+@include('warga.reports.partials.cancel-modal')
 @endsection
 
