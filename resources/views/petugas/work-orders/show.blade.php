@@ -45,21 +45,20 @@
         </div>
 
         <div>
-            <p class="text-[10px] font-mono-tech uppercase text-[#353A37]/60">Instruksi Admin</p>
-            <p class="text-xs text-[#353A37] mt-1 p-3 rounded bg-[#E9E5DA] border border-[#263B36]/10">{{ $workOrder->repair_notes ?: 'Tidak ada instruksi khusus.' }}</p>
+            <p class="text-[10px] font-mono-tech uppercase text-[#353A37]/60">Instruksi Admin & Catatan Pengerjaan</p>
+            <p class="text-xs text-[#353A37] mt-1 p-3 rounded bg-[#E9E5DA] border border-[#263B36]/10 whitespace-pre-line">{{ $workOrder->repair_notes ?: 'Tidak ada instruksi khusus.' }}</p>
         </div>
 
         @if($workOrder->after_photo_url)
         @php
-            $petugasAfterSrc = str_starts_with((string) $workOrder->after_photo_url, 'http')
+            $afterSrc = str_starts_with((string) $workOrder->after_photo_url, 'http')
                 ? $workOrder->after_photo_url
                 : asset('storage/' . ltrim((string) $workOrder->after_photo_url, '/'));
         @endphp
         <div>
-            <p class="text-[10px] font-mono-tech uppercase text-[#353A37]/60 mb-1.5">Bukti Foto Setelah Perbaikan (After)</p>
-            <img src="{{ $petugasAfterSrc }}" alt="Bukti foto perbaikan {{ $workOrder->spk_number }}"
-                class="w-full max-h-64 object-cover rounded border border-[#263B36]/15 bg-[#E9E5DA]">
-            <p class="text-[10px] font-mono-tech text-[#353A37]/55 mt-1">{{ $workOrder->after_photo_url }}</p>
+            <p class="text-[10px] font-mono-tech uppercase text-[#353A37]/60 mb-1.5">Foto Setelah Perbaikan (After)</p>
+            <img src="{{ $afterSrc }}" alt="Foto setelah perbaikan {{ $r->ticket_code ?? '' }}"
+                class="w-full max-h-80 object-cover rounded border border-[#263B36]/15 bg-[#E9E5DA]">
         </div>
         @endif
     </div>
@@ -90,6 +89,73 @@
             @endif
             <a href="{{ route('petugas.dashboard') }}" class="px-3 py-2 bg-[#263B36] text-white rounded font-semibold text-center">&larr; Kembali ke Daftar Tugas</a>
         </div>
+    </div>
+
+    {{-- SCRUM-86: Update progres SPK (hanya petugas pemilik / admin) --}}
+    <div id="update-progres" class="lg:col-span-3 bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-4 sm:p-5">
+        <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider mb-3">Update Progres Pengerjaan</h3>
+
+        @if(session('success'))
+            <div class="mb-3 p-3 rounded bg-[#A7B5A0]/30 border border-[#263B36]/20 text-xs text-[#263B36]">{{ session('success') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="mb-3 p-3 rounded bg-[#C76B45]/10 border border-[#C76B45]/40 text-xs text-[#C76B45]">{{ session('error') }}</div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-3 p-3 rounded bg-[#C76B45]/10 border border-[#C76B45]/40 text-xs text-[#C76B45]">
+                <ul class="list-disc pl-4 space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if($workOrder->work_status === 'completed')
+            <p class="text-xs text-[#353A37]">
+                SPK ini sudah <strong>selesai</strong>
+                @if($workOrder->resolved_at) pada {{ $workOrder->resolved_at->format('d/m/Y H:i') }} @endif
+                dan tidak dapat diubah lagi.
+            </p>
+        @else
+            @php $completing = $workOrder->work_status === 'in_progress'; @endphp
+            <form method="POST" action="{{ route('petugas.work-orders.update', $workOrder) }}" enctype="multipart/form-data" class="space-y-3">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="work_status" value="{{ $completing ? 'completed' : 'in_progress' }}">
+
+                <p class="text-xs text-[#353A37]/80">
+                    Status saat ini: <strong class="uppercase">{{ $workOrder->work_status }}</strong>
+                    &rarr; langkah berikutnya: <strong class="uppercase">{{ $completing ? 'completed' : 'in_progress' }}</strong>
+                </p>
+
+                <div>
+                    <label for="repair_notes" class="block text-[10px] font-mono-tech uppercase text-[#353A37]/60 mb-1">
+                        Catatan Pengerjaan & Material {!! $completing ? '<span class="text-[#C76B45]">*</span>' : '(opsional)' !!}
+                    </label>
+                    <textarea id="repair_notes" name="repair_notes" rows="3" maxlength="1000"
+                        placeholder="Contoh: Lubang ditambal cold-mix 2 karung, area dipadatkan dan dirapikan."
+                        class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#C76B45] outline-none">{{ old('repair_notes') }}</textarea>
+                </div>
+
+                @if($completing)
+                <div>
+                    <label for="after_photo" class="block text-[10px] font-mono-tech uppercase text-[#353A37]/60 mb-1">
+                        Foto Bukti Setelah Perbaikan (After) <span class="text-[#C76B45]">*</span>
+                    </label>
+                    <input id="after_photo" type="file" name="after_photo" accept="image/jpeg,image/png,image/webp"
+                        class="block w-full text-xs text-[#353A37] file:mr-3 file:px-3 file:py-2 file:rounded file:border-0 file:bg-[#263B36] file:text-white file:text-xs">
+                    <p class="text-[10px] text-[#353A37]/60 mt-1">Format JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+                </div>
+                @endif
+
+                <button type="submit" id="btnUpdateProgres"
+                    class="px-4 py-2.5 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded text-xs font-semibold transition">
+                    {{ $completing ? 'Tandai Selesai & Kirim Bukti' : 'Mulai Pengerjaan' }}
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 @endsection
