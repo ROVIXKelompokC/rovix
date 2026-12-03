@@ -31,7 +31,7 @@
 
         <div>
             <p class="text-[10px] font-mono-tech uppercase text-[#353A37]/60">Catatan Perbaikan</p>
-            <p class="text-xs text-[#353A37] mt-1 p-3 rounded bg-[#E9E5DA] border border-[#263B36]/10">{{ $workOrder->repair_notes ?: 'Belum ada catatan.' }}</p>
+            <p class="text-xs text-[#353A37] mt-1 p-3 rounded bg-[#E9E5DA] border border-[#263B36]/10 whitespace-pre-line">{{ $workOrder->repair_notes ?: 'Belum ada catatan.' }}</p>
         </div>
 
         @if($workOrder->after_photo_url)
@@ -79,6 +79,17 @@
             @if($r)
             <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ $r->latitude }},{{ $r->longitude }}"
                 class="px-3 py-2 bg-[#E9E5DA] text-[#263B36] border border-[#263B36]/20 rounded font-semibold text-center hover:bg-[#A7B5A0]/30">Buka di Google Maps</a>
+            @endif
+            @if($workOrder->work_status !== 'completed')
+            <form method="POST" action="{{ route('admin.work-orders.destroy', $workOrder) }}"
+                onsubmit="return confirm('Batalkan SPK {{ $workOrder->spk_number }}? Laporan akan kembali ke status VERIFIED.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" id="btnBatalkanSpk"
+                    class="w-full px-3 py-2 bg-white text-[#C76B45] border border-[#C76B45]/50 rounded font-semibold hover:bg-[#C76B45]/10 transition">
+                    Batalkan SPK
+                </button>
+            </form>
             @endif
             <a href="{{ route('admin.work-orders.index') }}" class="px-3 py-2 bg-[#263B36] text-white rounded font-semibold text-center">&larr; Kembali ke Daftar SPK</a>
         </div>

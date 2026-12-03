@@ -107,8 +107,19 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route('admin.work-orders.show', $wo) }}"
+                            <div class="flex items-center justify-end gap-1.5">
+                                <a href="{{ route('admin.work-orders.show', $wo) }}"
                                 class="px-3 py-1.5 bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/15 rounded text-[11px] font-semibold">Detail</a>
+                                @if($wo->work_status !== 'completed')
+                                <form method="POST" action="{{ route('admin.work-orders.destroy', $wo) }}"
+                                    onsubmit="return confirm('Batalkan SPK {{ $wo->spk_number }}? Laporan akan kembali ke status VERIFIED.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="px-3 py-1.5 bg-white text-[#C76B45] border border-[#C76B45]/50 rounded text-[11px] font-semibold hover:bg-[#C76B45]/10">Batalkan</button>
+                                </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
