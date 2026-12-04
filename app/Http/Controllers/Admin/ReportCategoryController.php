@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ReportCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ReportCategoryController extends Controller
@@ -65,9 +66,11 @@ class ReportCategoryController extends Controller
             ->with('success', 'Kategori kerusakan berhasil diperbarui.');
     }
 
-        public function destroy(ReportCategory $category)
+    public function destroy(ReportCategory $category)
     {
-        $used = $category->reports()->count();
+        $used = DB::table('reports')
+            ->where('category_id', $category->getKey())
+            ->count();
 
         if ($used > 0) {
             return redirect()->route('admin.categories.index')
