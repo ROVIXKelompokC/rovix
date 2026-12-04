@@ -92,8 +92,8 @@ class WorkOrderController extends Controller
     public function store(Request $request, OfficerWorkloadService $workloadService)
     {
         $validated = $request->validate([
-            'spk_number' => ['required', 'string', 'max:50', 'unique:work_orders,spk_number'],
-            'report_id' => ['required', 'integer', 'exists:reports,id', 'unique:work_orders,report_id'],
+            'spk_number' => ['required', 'string', 'max:50', Rule::unique('work_orders', 'spk_number')->whereNull('deleted_at')],
+            'report_id' => ['required', 'integer', 'exists:reports,id', Rule::unique('work_orders', 'report_id')->whereNull('deleted_at')],
             'officer_id' => [
                 'nullable',
                 'integer',
@@ -157,6 +157,46 @@ class WorkOrderController extends Controller
         }
 
         return redirect()->route('admin.work-orders.index')->with('success', $message);
+    }
+
+    /**
+     * SCRUM-90 (PBI Delete): Admin membatalkan SPK yang salah disposisi (soft delete).
+     * Hanya SPK yang belum selesai (assigned / in_progress) yang boleh dibatalkan.
+     * Laporan induk dikembalikan ke 'verified' supaya bisa diterbitkan SPK baru, dan dicatat ke audit_logs.
+     */
+    public function destroy(WorkOrder $workOrder)
+    {
+        if ($workOrder->work_status === 'completed') {
+            return back()->with('error',
+                "SPK {$workOrder->spk_number} berstatus " . strtoupper($workOrder->work_status)
+                . ' sehingga tidak dapat dibatalkan. Hanya SPK yang belum selesai (ASSIGNED atau IN_PROGRESS) yang boleh dibatalkan.'
+            );
+        }
+
+        $spkNumber = $workOrder->spk_number;
+        $report = $workOrder->report;
+
+        DB::transaction(function () use ($workOrder, $report) {
+            $previousStatus = $report->status;
+
+            $workOrder->delete();
+
+            $report->update(['status' => 'verified']);
+
+            AuditLog::create([
+                'report_id' => $report->id,
+                'user_id' => Auth::id(),
+                'action_name' => 'SPK_CANCELLED',
+                'previous_status' => $previousStatus,
+                'new_status' => 'verified',
+                'created_at' => now(),
+            ]);
+        });
+
+        return redirect()->route('admin.work-orders.index')->with(
+            'success',
+            "SPK {$spkNumber} berhasil dibatalkan. Laporan {$report->ticket_code} kembali berstatus VERIFIED dan dapat diterbitkan SPK baru."
+        );
     }
 
     /** Laporan 'verified' yang belum punya SPK. */

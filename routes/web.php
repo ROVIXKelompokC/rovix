@@ -76,6 +76,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/work-orders/create', [WorkOrderController::class, 'create'])->name('work-orders.create');
     Route::post('/work-orders', [WorkOrderController::class, 'store'])->name('work-orders.store');
     Route::get('/work-orders/{workOrder}', [WorkOrderController::class, 'show'])->name('work-orders.show');
+    // SCRUM-90 (Sprint 2): Pembatalan SPK yang salah terbit
+    Route::delete('/work-orders/{workOrder}', [WorkOrderController::class, 'destroy'])->name('work-orders.destroy');
 
     // TIPA - Modul Master Kategori Kerusakan (SCRUM-22 & SCRUM-26)
     Route::get('/categories', [ReportCategoryController::class, 'index'])->name('categories.index');
@@ -98,11 +100,9 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('petugas')->name('petu
     Route::get('/history', [DashboardController::class, 'petugasHistory'])->name('history');
     Route::get('/work-orders/{workOrder}', [FieldWorkOrderController::class, 'show'])->name('work-orders.show');
 
-    Route::view('/work-orders', 'layouts.placeholder', [
-        'title' => 'Update Progres & Bukti Fisik Perbaikan',
-        'subtitle' => 'Pembaruan status pengerjaan SPK di lapangan dan pengunggahan dokumentasi foto selesai diperbaiki',
-        'description' => 'Modul lapangan bagi petugas teknis untuk memperbarui status SPK, mencatat pemakaian material, dan mengunggah foto hasil perbaikan.',
-    ])->name('work-orders.index');
+    // SCRUM-86 (Sprint 2): Update progres SPK & bukti foto After oleh petugas
+    Route::get('/work-orders', [FieldWorkOrderController::class, 'index'])->name('work-orders.index');
+    Route::patch('/work-orders/{workOrder}', [FieldWorkOrderController::class, 'update'])->name('work-orders.update');
 });
 
 // =========================================================================
