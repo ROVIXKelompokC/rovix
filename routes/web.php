@@ -42,8 +42,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // CRUD Pengguna & Role RBAC (SCRUM-106 & SCRUM-110)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'show']);
 
-    // GUNTUR - Master Data Wilayah & Zonasi Kecamatan (SCRUM-30 & SCRUM-34)
-    Route::resource('districts', DistrictController::class)->only(['index', 'create', 'store', 'show']);
+    // GUNTUR - Master Data Wilayah & Zonasi Kecamatan (SCRUM-30, SCRUM-34, SCRUM-78 & SCRUM-82)
+    Route::resource('districts', DistrictController::class);
 
     // SCRUM-8, SCRUM-9, SCRUM-62 & SCRUM-66: Modul Verifikasi Laporan, Peta GIS Leaflet.js, & Audit Log (Hafiz)
     Route::get('/verification', [ReportVerificationController::class, 'index'])->name('verification.index');
