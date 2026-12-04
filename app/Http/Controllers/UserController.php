@@ -15,7 +15,13 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::with('district')->withCount(['reports', 'workOrders']);
+        $query = User::with('district')->withCount([
+            'reports',
+            'workOrders',
+            'workOrders as active_work_orders_count' => function ($q) {
+                $q->whereIn('work_status', ['assigned', 'in_progress']);
+            },
+        ]);
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -163,5 +169,33 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', "Perubahan data profil, peran (" . strtoupper($user->role) . "), dan wilayah tugas akun {$user->name} berhasil disimpan.");
+    }
+
+    /**
+     * Sprint 2 (DELETE): Nonaktifkan / soft delete akun pengguna dengan validasi akun sendiri & SPK aktif
+     */
+    public function destroy(User $user)
+    {
+        if (auth()->id() === $user->id) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang digunakan untuk login.');
+        }
+
+        $activeSpkCount = $user->workOrders()
+            ->whereIn('work_status', ['assigned', 'in_progress'])
+            ->count();
+
+        if ($activeSpkCount > 0) {
+            return redirect()->route('admin.users.index')
+                ->with('error', "Akun petugas {$user->name} tidak dapat dihapus karena masih memiliki {$activeSpkCount} SPK aktif yang sedang berjalan.");
+        }
+
+        $name = $user->name;
+        $roleLabel = strtoupper($user->role);
+
+        $user->delete();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Akun pengguna {$name} ({$roleLabel}) berhasil dinonaktifkan dan dihapus dari daftar pengguna aktif.");
     }
 }

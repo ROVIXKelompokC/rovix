@@ -37,6 +37,12 @@ class AuthController extends Controller
                 ->with('success', 'Selamat datang kembali di ROVIX, ' . $user->name . ' (' . strtoupper($user->role) . ')!');
         }
 
+        if (User::onlyTrashed()->where('email', $credentials['email'])->exists()) {
+            return back()->withErrors([
+                'email' => 'Akun Anda telah dinonaktifkan oleh Administrator dan tidak dapat digunakan untuk login.',
+            ])->onlyInput('email');
+        }
+
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan salah.',
         ])->onlyInput('email');
