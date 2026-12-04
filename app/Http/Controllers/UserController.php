@@ -105,4 +105,63 @@ class UserController extends Controller
         $user->load(['district', 'reports.category', 'workOrders.report']);
         return view('users.show', compact('user'));
     }
+
+    /**
+     * SCRUM-114 (Sprint 2 - UPDATE): Halaman form edit data profil, peran RBAC, dan zona wilayah pengguna
+     */
+    public function edit(User $user)
+    {
+        $user->load('district');
+        $districts = District::orderBy('name')->get();
+
+        return view('users.edit', compact('user', 'districts'));
+    }
+
+    /**
+     * SCRUM-114 (Sprint 2 - UPDATE): Endpoint PUT/PATCH perbarui data pengguna, peran RBAC, & zona wilayah
+     */
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone_number' => ['required', 'string', 'max:20'],
+            'role' => ['required', Rule::in(['warga', 'petugas', 'admin'])],
+            'district_id' => ['nullable', 'exists:districts,id'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap pengguna wajib diisi.',
+            'name.max' => 'Nama lengkap pengguna maksimal 150 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.max' => 'Alamat email maksimal 100 karakter.',
+            'email.unique' => 'Email tersebut sudah terdaftar pada akun lain. Gunakan email berbeda.',
+            'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.max' => 'Nomor telepon maksimal 20 karakter.',
+            'role.required' => 'Peran hak akses (RBAC) wajib dipilih.',
+            'role.in' => 'Peran hak akses (RBAC) tidak valid.',
+            'district_id.exists' => 'Zona wilayah kecamatan yang dipilih tidak valid.',
+            'password.min' => 'Kata sandi baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak sesuai.',
+        ]);
+
+        $data = [
+            'name' => trim($validated['name']),
+            'email' => trim($validated['email']),
+            'phone_number' => trim($validated['phone_number']),
+            'role' => $validated['role'],
+            'district_id' => $validated['district_id'] ?: null,
+        ];
+
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $user->fill($data);
+        $user->updated_at = now();
+        $user->save();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "Perubahan data profil, peran (" . strtoupper($user->role) . "), dan wilayah tugas akun {$user->name} berhasil disimpan.");
+    }
 }

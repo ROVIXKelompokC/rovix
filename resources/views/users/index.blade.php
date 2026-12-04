@@ -116,10 +116,10 @@
                                 class="px-2.5 py-1 bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/15 rounded font-medium">
                                 Detail
                             </a>
-                            <button type="button"
-                                class="px-2.5 py-1 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded font-medium cursor-pointer">
+                            <a href="{{ route('admin.users.edit', $u) }}"
+                                class="px-2.5 py-1 bg-[#263B36] hover:bg-[#1d2e2a] text-white rounded font-medium cursor-pointer transition">
                                 Edit
-                            </button>
+                            </a>
                             @if(auth()->id() !== $u->id)
                             <button type="button"
                                 class="px-2.5 py-1 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded font-medium cursor-pointer">
