@@ -122,7 +122,14 @@
                             </a>
                             @if(auth()->id() !== $u->id)
                             <button type="button"
-                                class="px-2.5 py-1 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded font-medium cursor-pointer">
+                                data-delete-user-trigger
+                                data-delete-url="{{ route('admin.users.destroy', $u) }}"
+                                data-user-name="{{ $u->name }}"
+                                data-user-email="{{ $u->email }}"
+                                data-user-role="{{ $u->role }}"
+                                data-user-district="{{ $u->district->name ?? 'Lintas Wilayah / Umum' }}"
+                                data-active-spk="{{ $u->active_work_orders_count ?? 0 }}"
+                                class="px-2.5 py-1 bg-[#C76B45] hover:bg-[#b25c39] text-white rounded font-medium cursor-pointer transition">
                                 Hapus
                             </button>
                             @endif
@@ -144,4 +151,6 @@
         {{ $users->links() }}
     </div>
 </div>
+
+@include('users.partials.delete-modal')
 @endsection

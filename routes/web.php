@@ -39,8 +39,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
 
-    // CRUD Pengguna & Role RBAC (SCRUM-106, SCRUM-110, & SCRUM-114)
-    Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+    // CRUD Pengguna & Role RBAC (SCRUM-106, SCRUM-110, SCRUM-114, & Soft Delete Pengguna)
+    Route::resource('users', UserController::class);
 
     // GUNTUR - Master Data Wilayah & Zonasi Kecamatan (SCRUM-30, SCRUM-34, SCRUM-78 & SCRUM-82)
     Route::resource('districts', DistrictController::class);
