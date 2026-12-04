@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ReportCategory;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ReportCategoryController extends Controller
 {
@@ -36,5 +37,46 @@ class ReportCategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori kerusakan berhasil ditambahkan.');
+    }
+
+    public function edit(ReportCategory $category)
+    {
+        return view('categories.edit', compact('category'));
+    }
+
+    public function update(Request $request, ReportCategory $category)
+    {
+        $validated = $request->validate([
+            'category_name' => [
+                'required', 'string', 'max:100',
+                Rule::unique('report_categories', 'category_name')->ignore($category->getKey(), $category->getKeyName()),
+            ],
+            'severity_level' => ['required', 'integer', 'between:1,5'],
+        ], [
+            'category_name.required' => 'Nama kategori wajib diisi.',
+            'category_name.unique' => 'Nama kategori sudah ada.',
+            'severity_level.required' => 'Tingkat keparahan wajib dipilih.',
+            'severity_level.between' => 'Tingkat keparahan harus antara 1 sampai 5.',
+        ]);
+
+        $category->update($validated);
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Kategori kerusakan berhasil diperbarui.');
+    }
+
+        public function destroy(ReportCategory $category)
+    {
+        $used = $category->reports()->count();
+
+        if ($used > 0) {
+            return redirect()->route('admin.categories.index')
+                ->with('error', "Kategori \"{$category->category_name}\" masih dipakai oleh {$used} laporan sehingga tidak dapat dihapus.");
+        }
+
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')
+            ->with('success', 'Kategori kerusakan berhasil dihapus.');
     }
 }
