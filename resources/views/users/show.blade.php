@@ -21,14 +21,15 @@
                 <p class="text-xs font-mono-tech text-[#353A37]/80 mt-0.5">{{ $user->email }} • {{ $user->phone_number }}</p>
                 <p class="text-xs text-[#353A37]/75 mt-0.5">
                     Wilayah Tugas: <strong>{{ $user->district->name ?? 'Lintas Wilayah / Umum' }}</strong>
+                    &bull; Diperbarui: <span class="font-mono-tech">{{ $user->updated_at ? $user->updated_at->format('d M Y, H:i') : '-' }}</span>
                 </p>
             </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <button type="button" class="px-3.5 py-2 bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold rounded text-xs text-center flex-1 sm:flex-none cursor-pointer">
+            <a href="{{ route('admin.users.edit', $user) }}" class="px-3.5 py-2 bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold rounded text-xs text-center flex-1 sm:flex-none cursor-pointer transition">
                 Edit Data
-            </button>
+            </a>
             <a href="{{ route('admin.users.index') }}" class="px-3.5 py-2 bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/15 font-semibold rounded text-xs text-center flex-1 sm:flex-none">
                 &larr; Kembali
             </a>
