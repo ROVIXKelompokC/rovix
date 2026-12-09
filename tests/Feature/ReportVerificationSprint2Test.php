@@ -377,4 +377,24 @@ class ReportVerificationSprint2Test extends TestCase
             ->delete(route('admin.verification.destroy', $report->id))
             ->assertStatus(403);
     }
+
+    public function test_cannot_reject_already_rejected_or_approve_already_verified_report(): void
+    {
+        $rejectedReport = $this->makeReport(['status' => 'rejected']);
+        $verifiedReport = $this->makeReport(['status' => 'verified']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.reject', $rejectedReport->id), [
+                'reason' => 'Ditolak ulang',
+            ])
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.approve', $verifiedReport->id), [
+                'notes' => 'Disetujui ulang',
+            ])
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
 }

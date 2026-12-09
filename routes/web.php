@@ -87,9 +87,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/categories/{category}', [ReportCategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [ReportCategoryController::class, 'destroy'])->name('categories.destroy');
 
-    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46, SCRUM-50, & SCRUM-98 Moderasi Delete)
+    // NASWA - Modul Rating & Evaluasi Warga (SCRUM-46 & SCRUM-50: Admin read-only)
     Route::get('/ratings', [RatingController::class, 'index'])->name('ratings.index');
-    Route::delete('/ratings/{id}', [RatingController::class, 'destroy'])->name('ratings.destroy');
 });
 
 // =========================================================================

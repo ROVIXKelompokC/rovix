@@ -10,16 +10,16 @@
             theme: {
                 extend: {
                     colors: {
-                        forest: '#263B36',
-                        ivory: '#E9E5DA',
-                        surface: '#F4F1EA',
-                        terracotta: '#C76B45',
-                        sage: '#A7B5A0',
-                        charcoal: '#353A37',
+                        forest: '#0F172A',
+                        ivory: '#F8FAFC',
+                        surface: '#F3F7F2',
+                        terracotta: '#16A34A',
+                        sage: '#86EFAC',
+                        charcoal: '#0F172A',
                     },
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
                     }
                 }
             }
@@ -27,247 +27,364 @@
     </script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #E9E5DA;
-            color: #353A37;
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+            font-size: 13px;
+            line-height: 20px;
+            background-color: #FFFFFF;
+            color: #101010;
+            letter-spacing: -0.01em;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv09", "ss03";
             -webkit-font-smoothing: antialiased;
         }
         .font-mono-tech {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
             font-variant-numeric: tabular-nums;
+            letter-spacing: -0.005em;
+        }
+        .rovix-card {
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 2px 12px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.02);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0, 1), box-shadow 0.35s cubic-bezier(0.2, 0.8, 0, 1);
+        }
+        .rovix-card-hover:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.22), 0 6px 20px rgba(15, 23, 42, 0.05);
+        }
+        .rovix-sidebar-shell {
+            background-color: #0F172A;
+            background-image: linear-gradient(180deg, rgba(22, 163, 74, 0) 78%, rgba(22, 163, 74, 0.06) 100%);
+        }
+        .rovix-sidebar-transition {
+            transition: width 0.32s cubic-bezier(0.2, 0.8, 0, 1), transform 0.25s cubic-bezier(0.2, 0.8, 0, 1);
+        }
+        .rovix-nav-item {
+            transition: background-color 0.2s cubic-bezier(0.2, 0.8, 0, 1), color 0.2s ease, transform 0.15s ease;
+        }
+        .rovix-nav-item:active {
+            transform: scale(0.98);
+        }
+
+        .rovix-dialog-overlay {
+            background-color: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            z-index: 1250;
+        }
+
+        @keyframes rovixFadeSlideIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes rovixPopIn {
+            from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes rovixModalIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            to { opacity: 1; transform: none; }
+        }
+        @keyframes rovixInfinityFlow {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -100; }
+        }
+        .rovix-infinity-flow {
+            stroke-dashoffset: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .rovix-infinity-flow {
+                animation: rovixInfinityFlow 1.8s linear infinite;
+            }
+            .rovix-panel-enter {
+                animation: 0.2s cubic-bezier(0.2, 0.8, 0, 1) rovixFadeSlideIn;
+            }
+            .rovix-select-menu:not(.hidden),
+            .row-action-menu:not(.hidden) {
+                animation: 0.15s cubic-bezier(0.2, 0.8, 0, 1) rovixPopIn;
+            }
+            .fixed[class*="backdrop-blur"]:not(.hidden):not(.rovix-flash-open) > div {
+                animation: 0.18s cubic-bezier(0.2, 0.8, 0, 1) rovixModalIn;
+            }
+        }
+        @media (min-width: 1024px) {
+            html.rovix-sidebar-is-collapsed #sidebarDrawer {
+                width: 68px !important;
+            }
+            html.rovix-sidebar-is-collapsed .sidebar-label,
+            html.rovix-sidebar-is-collapsed .sidebar-brand-block,
+            html.rovix-sidebar-is-collapsed .sidebar-user-meta {
+                display: none;
+            }
+            html.rovix-sidebar-is-collapsed .sidebar-header-row,
+            html.rovix-sidebar-is-collapsed .sidebar-user-row {
+                justify-content: center;
+            }
+            html.rovix-sidebar-is-collapsed .sidebar-nav-link {
+                justify-content: center;
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+            }
         }
     </style>
+    <script>
+        try {
+            if (localStorage.getItem('rovix_sidebar_collapsed') === '1') {
+                document.documentElement.classList.add('rovix-sidebar-is-collapsed');
+            }
+        } catch (_) {}
+    </script>
 </head>
-<body class="bg-[#E9E5DA] text-[#353A37] min-h-screen flex flex-col selection:bg-[#C76B45] selection:text-white">
+<body class="@auth bg-[#0F172A] min-h-screen lg:h-screen lg:overflow-hidden @else bg-white min-h-screen @endauth text-slate-900 flex flex-col selection:bg-[#16A34A] selection:text-white">
 
     @auth
     <!-- Top Bar Khusus Layar Mobile / Tablet (< lg) -->
-    <div class="lg:hidden sticky top-0 z-40 bg-[#263B36] text-[#E9E5DA] px-4 py-2.5 border-b border-[#A7B5A0]/20 flex items-center justify-between gap-3">
+    <div class="lg:hidden sticky top-0 z-40 bg-[#0F172A] text-white px-4 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
             <button type="button" id="mobileMenuBtn" aria-label="Buka Navigasi"
-                class="p-2 -ml-1 rounded text-[#E9E5DA] hover:bg-white/10 focus:outline-none">
+                class="p-2 -ml-1 rounded-xl text-slate-200 hover:bg-white/10 transition focus:outline-none">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
                 </svg>
             </button>
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded bg-[#C76B45] flex items-center justify-center text-white shrink-0">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M4 19L9 5"/><path d="M15 5L20 19"/><path d="M12 6V8"/><path d="M12 11V13"/><path d="M12 16V18"/>
-                    </svg>
-                </div>
+                <x-rovix-logo class="w-7 h-7" />
                 <span class="font-bold text-sm tracking-tight text-white">ROVIX</span>
             </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
             @if(auth()->user()->role === 'admin')
-                <span class="px-2.5 py-1 text-[10px] font-mono-tech font-semibold uppercase rounded bg-[#C76B45] text-white">ADMIN</span>
+                <span class="px-2.5 py-0.5 text-[10px] font-mono-tech font-semibold uppercase rounded-full bg-[#16A34A] text-white">ADMIN</span>
             @elseif(auth()->user()->role === 'petugas')
-                <span class="px-2.5 py-1 text-[10px] font-mono-tech font-semibold uppercase rounded bg-[#A7B5A0]/25 text-[#E9E5DA] border border-[#A7B5A0]/40">PETUGAS</span>
+                <span class="px-2.5 py-0.5 text-[10px] font-mono-tech font-semibold uppercase rounded-full bg-white/15 text-slate-100">PETUGAS</span>
             @else
-                <span class="px-2.5 py-1 text-[10px] font-mono-tech font-semibold uppercase rounded bg-[#A7B5A0]/15 text-[#A7B5A0] border border-[#A7B5A0]/30">WARGA</span>
+                <span class="px-2.5 py-0.5 text-[10px] font-mono-tech font-semibold uppercase rounded-full bg-[#16A34A]/25 text-emerald-300 border border-emerald-400/30">WARGA</span>
             @endif
         </div>
     </div>
 
     <!-- Backdrop Overlay Drawer Mobile -->
-    <div id="mobileMenuBackdrop" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+    <div id="mobileMenuBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
-    <div class="flex min-h-screen lg:h-screen relative overflow-hidden">
-        <!-- Sidebar Navigasi Utama -->
+    <!-- App Frame: Sheet-on-Shell (Dark Slate Shell + Clean Rounded Inset Main Canvas) -->
+    <div class="flex flex-1 min-h-0 relative lg:overflow-hidden bg-[#0F172A]">
+        <!-- Sidebar Navigasi Utama (228px / 68px saat collapsed) -->
         <aside id="sidebarDrawer"
-            class="fixed inset-y-0 left-0 z-50 w-56 lg:h-screen bg-[#263B36] text-[#E9E5DA] flex flex-col shrink-0 border-r border-[#1a2925] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out overflow-y-auto">
-            <div class="px-4 py-3 border-b border-[#A7B5A0]/15 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-7 h-7 rounded bg-[#C76B45] flex items-center justify-center text-white shrink-0">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19L9 5"/><path d="M15 5L20 19"/><path d="M12 6V8"/><path d="M12 11V13"/><path d="M12 16V18"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="font-bold text-sm tracking-tight leading-none text-white">ROVIX</h1>
-                        <p class="text-[10px] font-mono-tech text-[#A7B5A0] mt-0.5 tracking-wide">ROAD VIGILANCE INDEX</p>
+            class="rovix-sidebar-shell fixed inset-y-0 left-0 z-50 w-60 lg:w-[228px] lg:h-full text-slate-200 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:static overflow-y-auto lg:overflow-hidden">
+
+            <!-- Brand & Tombol Collapse Ctrl+B -->
+            <div class="sidebar-header-row px-3.5 pt-4 pb-3 flex items-center justify-between gap-2">
+                <div class="sidebar-brand-block flex items-center gap-2.5 min-w-0">
+                    <x-rovix-logo class="w-7 h-7 shadow-sm" />
+                    <div class="min-w-0">
+                        <h1 class="font-semibold text-sm tracking-[-0.01em] leading-none text-white truncate">ROVIX</h1>
+                        <p class="text-[11px] font-normal text-slate-400 mt-0.5 truncate">Road Vigilance</p>
                     </div>
                 </div>
+
+                <button type="button" id="toggleSidebarCollapseBtn" title="Ciutkan / Lebarkan Sidebar (Ctrl+B)" aria-label="Toggle Sidebar"
+                    class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+                    </svg>
+                </button>
+
                 <button type="button" id="closeMobileMenuBtn" aria-label="Tutup Navigasi"
-                    class="lg:hidden p-1.5 rounded text-[#A7B5A0] hover:text-white hover:bg-white/10">
+                    class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
             </div>
 
-            <!-- Bar Role Pengguna -->
-            <div class="px-4 py-2 bg-[#1e302b] border-b border-[#A7B5A0]/15 flex items-center justify-between gap-2">
-                <span class="text-[10px] font-mono-tech uppercase tracking-wider text-[#A7B5A0]/80">Role</span>
+            <!-- Daftar Navigasi Utama -->
+            <nav class="flex-1 min-h-0 px-2.5 py-2 space-y-0.5 text-[13px] leading-5 tracking-[-0.01em] overflow-y-auto">
                 @if(auth()->user()->role === 'admin')
-                    <span class="px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-wider rounded bg-[#C76B45] text-white">ADMIN DINAS</span>
-                @elseif(auth()->user()->role === 'petugas')
-                    <span class="px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-wider rounded bg-[#A7B5A0]/25 text-[#E9E5DA] border border-[#A7B5A0]/40">PETUGAS PU</span>
-                @else
-                    <span class="px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase tracking-wider rounded bg-[#A7B5A0]/15 text-[#A7B5A0] border border-[#A7B5A0]/30">WARGA</span>
-                @endif
-            </div>
-
-            <nav class="flex-1 px-2.5 py-2.5 space-y-0.5 text-xs overflow-y-auto">
-                @if(auth()->user()->role === 'admin')
-                    <div class="text-[10px] font-mono-tech font-semibold text-[#A7B5A0]/70 uppercase tracking-widest px-2.5 pb-1">Menu Utama</div>
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.dashboard') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        <span>Dashboard & Peta GIS</span>
+                    <div class="sidebar-label text-[11px] font-medium text-slate-500 px-2.5 pt-2 pb-1">Menu utama</div>
+                    <a href="{{ route('admin.dashboard') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.dashboard') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                        <span class="sidebar-label truncate">Dashboard</span>
                     </a>
-                    <a href="{{ route('admin.verification.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.verifications.*', 'admin.verification.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-                        <span>Verifikasi Laporan</span>
+                    <a href="{{ route('admin.verification.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.verifications.*', 'admin.verification.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                        <span class="sidebar-label truncate">Verifikasi Laporan</span>
                     </a>
-                    <a href="{{ route('admin.work-orders.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.work-orders.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        <span>Disposisi SPK Digital</span>
+                    <a href="{{ route('admin.work-orders.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.work-orders.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span class="sidebar-label truncate">Disposisi SPK</span>
                     </a>
-                    <a href="{{ route('admin.ratings.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.ratings.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                        <span>Rating & Ulasan Warga</span>
+                    <a href="{{ route('admin.ratings.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.ratings.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span class="sidebar-label truncate">Rating &amp; Ulasan</span>
                     </a>
 
-                    <div class="text-[10px] font-mono-tech font-semibold text-[#A7B5A0]/70 uppercase tracking-widest px-2.5 pt-3 pb-1">Master Data & Pengguna</div>
-                    <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.categories.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                        <span>Kategori Kerusakan</span>
+                    <div class="sidebar-label text-[11px] font-medium text-slate-500 px-2.5 pt-4 pb-1">Master data</div>
+                    <a href="{{ route('admin.categories.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.categories.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        <span class="sidebar-label truncate">Kategori Kerusakan</span>
                     </a>
-                    <a href="{{ route('admin.districts.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.districts.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        <span>Wilayah Kecamatan</span>
+                    <a href="{{ route('admin.districts.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.districts.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span class="sidebar-label truncate">Wilayah Kecamatan</span>
                     </a>
-                    <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded transition {{ request()->routeIs('admin.users.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span>Pengguna & RBAC</span>
+                    <a href="{{ route('admin.users.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('admin.users.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="sidebar-label truncate">Pengguna</span>
                     </a>
                 @elseif(auth()->user()->role === 'petugas')
-                    <div class="text-[10px] font-mono-tech font-semibold text-[#A7B5A0]/70 uppercase tracking-widest px-2.5 pb-1">Menu Petugas</div>
-                    <a href="{{ route('petugas.dashboard') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('petugas.dashboard') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Tugas SPK Aktif</span>
+                    <div class="sidebar-label text-[11px] font-medium text-slate-500 px-2.5 pt-2 pb-1">Tugas lapangan</div>
+                    <a href="{{ route('petugas.dashboard') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('petugas.dashboard') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span class="sidebar-label truncate">Tugas Aktif</span>
                     </a>
-                    <a href="{{ route('petugas.work-orders.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('petugas.work-orders.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                        <span>Update Bukti Fisik</span>
+                    <a href="{{ route('petugas.work-orders.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('petugas.work-orders.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span class="sidebar-label truncate">Update Progres</span>
                     </a>
-                    <a href="{{ route('petugas.history') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('petugas.history') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>Riwayat Pengerjaan</span>
+                    <a href="{{ route('petugas.history') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('petugas.history') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span class="sidebar-label truncate">Riwayat Selesai</span>
                     </a>
                 @else
-                    <div class="text-[10px] font-mono-tech font-semibold text-[#A7B5A0]/70 uppercase tracking-widest px-2.5 pb-1">Menu Warga</div>
-                    <a href="{{ route('warga.reports.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('warga.reports.index', 'warga.reports.show', 'warga.reports.edit', 'warga.dashboard') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <span>Riwayat Laporan Saya</span>
+                    <div class="sidebar-label text-[11px] font-medium text-slate-500 px-2.5 pt-2 pb-1">Portal warga</div>
+                    <a href="{{ route('warga.dashboard') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('warga.dashboard') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span class="sidebar-label truncate">Beranda</span>
                     </a>
-                    <a href="{{ route('warga.reports.create') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('warga.reports.create') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        <span>Buat Laporan Baru</span>
+                    <a href="{{ route('warga.reports.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('warga.reports.index', 'warga.reports.show', 'warga.reports.edit') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span class="sidebar-label truncate">Laporan Saya</span>
                     </a>
-                    <a href="{{ route('warga.ratings.index') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded transition {{ request()->routeIs('warga.ratings.*') ? 'bg-[#C76B45] text-white font-semibold' : 'text-[#E9E5DA]/85 hover:bg-white/5 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        <span>Rating & Ulasan Saya</span>
+                    <a href="{{ route('warga.reports.create') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('warga.reports.create') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span class="sidebar-label truncate">Buat Laporan</span>
+                    </a>
+                    <a href="{{ route('warga.ratings.index') }}" class="sidebar-nav-link rovix-nav-item flex items-center gap-2.5 px-2.5 py-2 rounded-xl {{ request()->routeIs('warga.ratings.*', 'ratings.*') ? 'bg-white/[0.12] text-white font-medium' : 'text-slate-300 font-[450] hover:bg-white/[0.07] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span class="sidebar-label truncate">Rating &amp; Ulasan</span>
                     </a>
                 @endif
             </nav>
 
-            <div class="p-3 border-t border-[#A7B5A0]/15 bg-[#1e302b]">
-                <div class="flex items-center gap-2.5 mb-2">
-                    <div class="w-7 h-7 rounded bg-[#263B36] border border-[#A7B5A0]/30 flex items-center justify-center font-mono-tech font-semibold text-xs text-[#E9E5DA] shrink-0">
+            <!-- Profil Pengguna & Logout Bawah -->
+            @php
+                $sidebarRoleLabel = match(auth()->user()->role) {
+                    'admin' => 'Admin',
+                    'petugas' => 'Petugas',
+                    default => 'Warga',
+                };
+            @endphp
+            <div class="p-3 border-t border-white/[0.08] space-y-2">
+                <div class="sidebar-user-row flex items-center gap-2.5 px-1">
+                    <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-mono-tech font-semibold text-xs text-slate-200 shrink-0">
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>
-                    <div class="overflow-hidden">
-                        <p class="text-xs font-semibold truncate text-white">{{ auth()->user()->name }}</p>
-                        <p class="text-[10px] font-mono-tech text-[#A7B5A0] truncate">{{ auth()->user()->email }}</p>
+                    <div class="sidebar-user-meta overflow-hidden">
+                        <p class="text-[12px] font-medium truncate text-white">{{ auth()->user()->name }}</p>
+                        <p class="text-[11px] text-slate-400 truncate">{{ $sidebarRoleLabel }} &bull; {{ auth()->user()->email }}</p>
                     </div>
                 </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full py-1.5 px-3 bg-transparent hover:bg-[#C76B45] text-[#E9E5DA]/80 hover:text-white border border-[#A7B5A0]/25 hover:border-[#C76B45] rounded text-xs font-medium transition">
-                        Logout
+                    <button type="submit" class="sidebar-nav-link w-full py-2 px-2.5 text-slate-400 hover:bg-red-500/15 hover:text-red-200 rounded-xl text-[12px] font-medium transition flex items-center gap-2.5">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span class="sidebar-label">Keluar</span>
                     </button>
                 </form>
             </div>
         </aside>
 
-        <!-- Area Konten Utama Fleksibel -->
-        <div class="flex-1 flex flex-col min-w-0 bg-[#E9E5DA] overflow-y-auto">
-            <header class="bg-[#F4F1EA] border-b border-[#263B36]/15 px-4 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0 sticky top-0 z-20">
+        <!-- Inset Clean Workspace (Shopify Sheet-on-Shell) -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-0 bg-[#F9FAFB] lg:my-1.5 lg:mr-1.5 lg:rounded-2xl overflow-y-auto shadow-[0_0_24px_rgba(0,0,0,0.2)]">
+            <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0 lg:sticky lg:top-0 z-20">
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-[#263B36] tracking-tight leading-snug">@yield('header', 'Dashboard ROVIX')</h2>
-                    <p class="text-[11px] text-[#353A37]/75">@yield('subheader', 'Sistem Informasi Pelaporan & Perbaikan Jalan')</p>
+                    <h2 class="text-[18px] sm:text-[20px] font-semibold text-[#101010] tracking-[-0.02em] leading-7">@yield('header', 'Dashboard ROVIX')</h2>
+                    <p class="text-[13px] leading-5 font-normal text-slate-500">@yield('subheader', 'Sistem Informasi Pelaporan & Perbaikan Jalan')</p>
                 </div>
-                @if(auth()->user()->district)
+                @if(auth()->user()->role === 'petugas' && auth()->user()->district)
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                    <span class="px-2.5 py-0.5 bg-[#E9E5DA] text-[#263B36] border border-[#263B36]/20 rounded text-[11px] font-medium">
-                        Wilayah: {{ auth()->user()->district->name }}
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-50 text-slate-700 border border-slate-200/80 rounded-full text-[12px] font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+                        Wilayah Tugas: {{ auth()->user()->district->name }}
                     </span>
                 </div>
                 @endif
             </header>
 
-            <main class="flex-1 p-3 sm:p-4 lg:p-3 pb-20 lg:pb-6">
-                @if(session('success'))
-                    <div class="mb-3 px-3.5 py-2 rounded bg-[#A7B5A0]/25 border-l-2 border-[#263B36] text-[#263B36] text-xs font-medium">
-                        {{ session('success') }}
-                    </div>
-                @endif
+            <main class="flex-1 px-4 py-4 sm:px-5 sm:py-5 pb-24 lg:pb-8">
+                <div class="w-full">
+                    @if(session('success'))
+                        <div class="mb-4 px-4 py-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 text-[13px] font-medium flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-[#16A34A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                    @endif
 
-                @if(session('error'))
-                    <div class="mb-3 px-3.5 py-2 rounded bg-[#C76B45]/15 border-l-2 border-[#C76B45] text-[#263B36] text-xs font-medium">
-                        {{ session('error') }}
-                    </div>
-                @endif
+                    @if(session('error'))
+                        <div class="mb-4 px-4 py-3 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-[13px] font-medium flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>
+                            <span>{{ session('error') }}</span>
+                        </div>
+                    @endif
 
-                @yield('content')
+                    @yield('content')
+                </div>
             </main>
         </div>
     </div>
 
     <!-- Bottom Navigation Bar Khusus Mobile (< lg) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#263B36] text-[#E9E5DA] border-t border-[#A7B5A0]/20 grid grid-cols-3 text-[11px]">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F172A]/95 backdrop-blur-md text-slate-300 border-t border-white/10 pb-[env(safe-area-inset-bottom)] {{ auth()->user()->role === 'petugas' ? 'grid grid-cols-3' : 'grid grid-cols-4' }} text-[11px]">
         @if(auth()->user()->role === 'admin')
-            <a href="{{ route('admin.dashboard') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.dashboard') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('admin.dashboard') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.dashboard') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 <span>Dashboard</span>
             </a>
-            <a href="{{ route('admin.verification.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.verifications.*', 'admin.verification.*') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('admin.verification.index') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.verifications.*', 'admin.verification.*') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
                 <span>Verifikasi</span>
             </a>
-            <a href="{{ route('admin.users.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.users.*') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('admin.work-orders.index') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.work-orders.*') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>SPK</span>
+            </a>
+            <a href="{{ route('admin.users.index') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('admin.users.*') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                 <span>Pengguna</span>
             </a>
         @elseif(auth()->user()->role === 'petugas')
-            <a href="{{ route('petugas.dashboard') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.dashboard') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('petugas.dashboard') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.dashboard') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                <span>Tugas SPK</span>
+                <span>Tugas</span>
             </a>
-            <a href="{{ route('petugas.work-orders.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.work-orders.*') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('petugas.work-orders.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.work-orders.*') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span>Unggah Foto</span>
+                <span>Progres</span>
             </a>
-            <a href="{{ route('petugas.history') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.history') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('petugas.history') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('petugas.history') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <span>Riwayat</span>
             </a>
         @else
-            <a href="{{ route('warga.reports.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.reports.index', 'warga.reports.show', 'warga.dashboard') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('warga.dashboard') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.dashboard') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <span>Beranda</span>
+            </a>
+            <a href="{{ route('warga.reports.index') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.reports.index', 'warga.reports.show', 'warga.reports.edit') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Riwayat</span>
+                <span>Laporan</span>
             </a>
-            <a href="{{ route('warga.reports.create') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.reports.create') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('warga.reports.create') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.reports.create') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Lapor Jalan</span>
+                <span>Lapor</span>
             </a>
-            <a href="{{ route('warga.ratings.index') }}" class="py-2.5 px-2 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.ratings.*') ? 'text-[#C76B45] font-semibold' : 'text-[#E9E5DA]/75' }}">
+            <a href="{{ route('warga.ratings.index') }}" class="py-2.5 px-1.5 flex flex-col items-center justify-center gap-1 {{ request()->routeIs('warga.ratings.*', 'ratings.*') ? 'text-emerald-400 font-semibold' : 'text-slate-400' }}">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Rating</span>
             </a>
@@ -280,26 +397,438 @@
             const closeBtn = document.getElementById('closeMobileMenuBtn');
             const drawer = document.getElementById('sidebarDrawer');
             const backdrop = document.getElementById('mobileMenuBackdrop');
+            const collapseBtn = document.getElementById('toggleSidebarCollapseBtn');
 
             function toggleDrawer(show) {
                 if (!drawer || !backdrop) return;
-                if (show) {
-                    drawer.classList.remove('-translate-x-full');
-                    backdrop.classList.remove('hidden');
-                } else {
-                    drawer.classList.add('-translate-x-full');
-                    backdrop.classList.add('hidden');
-                }
+                drawer.classList.toggle('-translate-x-full', !show);
+                backdrop.classList.toggle('hidden', !show);
             }
 
             if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
             if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
             if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+
+            function setSidebarCollapsed(collapsed) {
+                if (!drawer) return;
+                drawer.classList.add('rovix-sidebar-transition');
+                document.documentElement.classList.toggle('rovix-sidebar-is-collapsed', collapsed);
+                try { localStorage.setItem('rovix_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+            }
+
+            requestAnimationFrame(() => drawer?.classList.add('rovix-sidebar-transition'));
+
+            collapseBtn?.addEventListener('click', () => {
+                setSidebarCollapsed(!document.documentElement.classList.contains('rovix-sidebar-is-collapsed'));
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+                    const tag = (document.activeElement?.tagName || '').toLowerCase();
+                    if (tag !== 'input' && tag !== 'textarea') {
+                        e.preventDefault();
+                        setSidebarCollapsed(!document.documentElement.classList.contains('rovix-sidebar-is-collapsed'));
+                    }
+                }
+            });
         });
     </script>
     @else
         @yield('content')
     @endauth
+
+    @php
+        $flashSuccess = session('success');
+        $flashError = session('error');
+        $hasFlashDialog = filled($flashSuccess) || filled($flashError);
+        $isFlashError = filled($flashError) && blank($flashSuccess);
+    @endphp
+    <!-- Dialog Alert & Konfirmasi Terpadu (Pengganti Native Browser alert/confirm) -->
+    <div id="rovixDialogModal" class="rovix-dialog-overlay fixed inset-0 {{ $hasFlashDialog ? 'flex rovix-flash-open' : 'hidden' }} items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4" role="dialog" aria-modal="true" aria-labelledby="rovixDialogTitle">
+        <div class="bg-white rounded-[20px] ring-1 ring-slate-900/10 max-w-md w-full p-5 sm:p-6 shadow-2xl">
+            <div id="rovixDialogStandardState">
+                <div class="flex items-start gap-3.5">
+                    <div id="rovixDialogIconWrap" class="w-10 h-10 rounded-full {{ $isFlashError ? 'bg-red-50 text-red-600' : ($hasFlashDialog ? 'bg-emerald-50 text-[#16A34A]' : 'bg-amber-50 text-amber-600') }} flex items-center justify-center shrink-0">
+                        <svg id="rovixDialogIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            @if($hasFlashDialog && !$isFlashError)
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                            @else
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                            @endif
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 id="rovixDialogTitle" class="font-semibold text-[15px] text-[#101010] leading-6">{{ $hasFlashDialog ? ($isFlashError ? 'Terjadi Kesalahan' : 'Berhasil') : 'Informasi' }}</h4>
+                        <p id="rovixDialogMessage" class="text-[13px] text-slate-600 leading-5 mt-1">{{ $flashSuccess ?? $flashError ?? '' }}</p>
+                    </div>
+                    <button type="button" id="rovixDialogCloseBtn" aria-label="Tutup dialog"
+                        class="p-1.5 -mt-1 -mr-1 rounded-full text-slate-400 hover:text-[#101010] hover:bg-slate-100 transition shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="flex items-center justify-end gap-2 mt-5 pt-3.5 border-t border-slate-100">
+                    <button type="button" id="rovixDialogCancelBtn"
+                        class="hidden px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 text-[12px] font-medium transition">
+                        Batal
+                    </button>
+                    <button type="button" id="rovixDialogConfirmBtn"
+                        class="px-4 py-2 rounded-full {{ $isFlashError ? 'bg-red-600 hover:bg-red-700' : ($hasFlashDialog ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-[#0F172A] hover:bg-slate-800') }} text-white text-[12px] font-medium transition">
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State: Logo Infinity Road Minimalis -->
+            <div id="rovixDialogLoadingState" class="hidden py-2 text-center space-y-3.5" role="status" aria-live="polite">
+                <svg viewBox="0 0 180 88" class="w-44 h-[86px] mx-auto select-none" aria-hidden="true">
+                    <path d="M 90 44 C 112 14, 162 14, 162 44 C 162 74, 112 74, 90 44 C 68 14, 18 14, 18 44 C 18 74, 68 74, 90 44 Z"
+                        fill="none" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 90 44 C 112 14, 162 14, 162 44 C 162 74, 112 74, 90 44 C 68 14, 18 14, 18 44 C 18 74, 68 74, 90 44 Z"
+                        fill="none" stroke="#0F172A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M 90 44 C 112 14, 162 14, 162 44 C 162 74, 112 74, 90 44 C 68 14, 18 14, 18 44 C 18 74, 68 74, 90 44 Z"
+                        fill="none" stroke="#F59E0B" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="4 5"/>
+                    <path class="rovix-infinity-flow" pathLength="100"
+                        d="M 90 44 C 112 14, 162 14, 162 44 C 162 74, 112 74, 90 44 C 68 14, 18 14, 18 44 C 18 74, 68 74, 90 44 Z"
+                        fill="none" stroke="#16A34A" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="26 74"/>
+                    <path class="rovix-infinity-flow" pathLength="100"
+                        d="M 90 44 C 112 14, 162 14, 162 44 C 162 74, 112 74, 90 44 C 68 14, 18 14, 18 44 C 18 74, 68 74, 90 44 Z"
+                        fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 90"/>
+                </svg>
+
+                <div class="space-y-1">
+                    <h4 id="rovixDialogLoadingTitle" class="font-medium text-[15px] text-[#101010] leading-6">Memproses...</h4>
+                    <p id="rovixDialogLoadingStatus" class="text-[12px] text-slate-500">Mohon tunggu sebentar...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('rovixDialogModal');
+            const standardState = document.getElementById('rovixDialogStandardState');
+            const loadingState = document.getElementById('rovixDialogLoadingState');
+            const loadingTitleEl = document.getElementById('rovixDialogLoadingTitle');
+            const loadingStatusEl = document.getElementById('rovixDialogLoadingStatus');
+            const titleEl = document.getElementById('rovixDialogTitle');
+            const msgEl = document.getElementById('rovixDialogMessage');
+            const iconWrap = document.getElementById('rovixDialogIconWrap');
+            const cancelBtn = document.getElementById('rovixDialogCancelBtn');
+            const confirmBtn = document.getElementById('rovixDialogConfirmBtn');
+            const closeBtn = document.getElementById('rovixDialogCloseBtn');
+            let pendingConfirmAction = null;
+            let isDialogLoading = false;
+            const iconEl = document.getElementById('rovixDialogIcon');
+            const toneStyles = {
+                warning: {
+                    wrap: 'w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0',
+                    btn: 'px-4 py-2 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium transition',
+                    svg: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+                },
+                danger: {
+                    wrap: 'w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0',
+                    btn: 'px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-[12px] font-medium transition',
+                    svg: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'
+                },
+                primary: {
+                    wrap: 'w-10 h-10 rounded-full bg-emerald-50 text-[#16A34A] flex items-center justify-center shrink-0',
+                    btn: 'px-4 py-2 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium transition',
+                    svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+                },
+                success: {
+                    wrap: 'w-10 h-10 rounded-full bg-emerald-50 text-[#16A34A] flex items-center justify-center shrink-0',
+                    btn: 'px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition',
+                    svg: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'
+                }
+            };
+
+            function closeDialog(force = false) {
+                if (!modal || (isDialogLoading && !force)) return;
+                isDialogLoading = false;
+                iconEl?.classList.remove('animate-spin');
+                confirmBtn.disabled = false;
+                closeBtn?.classList.remove('hidden');
+                loadingState?.classList.add('hidden');
+                standardState?.classList.remove('hidden');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex', 'rovix-flash-open');
+                pendingConfirmAction = null;
+            }
+
+            function openDialog({ title, message, tone = 'warning', confirmLabel = 'Mengerti', showCancel = false, onConfirm = null }) {
+                if (!modal) return;
+                isDialogLoading = false;
+                loadingState?.classList.add('hidden');
+                standardState?.classList.remove('hidden');
+                modal.classList.remove('rovix-flash-open');
+                const style = toneStyles[tone] || toneStyles.warning;
+                titleEl.textContent = title || 'Informasi';
+                msgEl.textContent = message || '';
+                iconWrap.className = style.wrap;
+                if (iconEl) {
+                    iconEl.classList.remove('animate-spin');
+                    iconEl.innerHTML = style.svg;
+                }
+                confirmBtn.disabled = false;
+                confirmBtn.className = style.btn;
+                confirmBtn.textContent = confirmLabel;
+                cancelBtn.classList.toggle('hidden', !showCancel);
+                closeBtn?.classList.remove('hidden');
+                pendingConfirmAction = onConfirm;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                confirmBtn.focus();
+            }
+
+            function showDialogLoading(title = 'Memproses...', message = 'Mohon tunggu sebentar...') {
+                if (!modal) return;
+                isDialogLoading = true;
+                pendingConfirmAction = null;
+                standardState?.classList.add('hidden');
+                loadingState?.classList.remove('hidden');
+                if (loadingTitleEl) loadingTitleEl.textContent = title;
+                if (loadingStatusEl) loadingStatusEl.textContent = message;
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            window.rovixAlert = function (message, options = {}) {
+                openDialog({
+                    title: options.title || 'Perhatian',
+                    message: String(message ?? ''),
+                    tone: options.tone || 'warning',
+                    confirmLabel: options.confirmLabel || 'Mengerti',
+                    showCancel: false
+                });
+            };
+
+            window.rovixConfirm = function (message, onConfirm, options = {}) {
+                openDialog({
+                    title: options.title || 'Konfirmasi Tindakan',
+                    message: String(message ?? ''),
+                    tone: options.tone || 'danger',
+                    confirmLabel: options.confirmLabel || 'Ya, Lanjutkan',
+                    showCancel: true,
+                    onConfirm
+                });
+            };
+
+            // Fallback agar alert() native tidak lagi muncul jika masih terpanggil
+            window.alert = (msg) => window.rovixAlert(msg);
+
+            confirmBtn?.addEventListener('click', () => {
+                if (isDialogLoading) return;
+                const action = pendingConfirmAction;
+                if (typeof action === 'function') {
+                    action();
+                } else {
+                    closeDialog();
+                }
+            });
+            cancelBtn?.addEventListener('click', () => closeDialog());
+            closeBtn?.addEventListener('click', () => closeDialog());
+            modal?.addEventListener('click', (e) => {
+                if (e.target === modal) closeDialog();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeDialog();
+                }
+            });
+            window.addEventListener('pageshow', (e) => {
+                if (e.persisted && isDialogLoading) closeDialog(true);
+            });
+
+            document.addEventListener('submit', (e) => {
+                if (e.defaultPrevented) return;
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                const message = form.dataset?.confirm;
+                if (message) {
+                    e.preventDefault();
+                    window.rovixConfirm(message, () => {
+                        showDialogLoading('Memproses...', 'Mohon tunggu sebentar...');
+                        form.submit();
+                    }, {
+                        title: form.dataset.confirmTitle || 'Konfirmasi Tindakan',
+                        confirmLabel: form.dataset.confirmLabel || 'Ya, Lanjutkan',
+                        tone: form.dataset.confirmTone || 'danger'
+                    });
+                    return;
+                }
+
+                const method = (form.getAttribute('method') || 'get').toLowerCase();
+                if (method !== 'get' && !form.hasAttribute('data-no-loading') && form.target !== '_blank') {
+                    showDialogLoading('Memproses...', 'Mohon tunggu sebentar...');
+                }
+            });
+        })();
+
+        // Popover Select Bulat Terpadu untuk Seluruh <select> Aplikasi
+        (function () {
+            function closeAllSelectMenus() {
+                document.querySelectorAll('.rovix-select-menu').forEach(m => m.classList.add('hidden'));
+                document.querySelectorAll('.rovix-select-trigger[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+            }
+
+            function initRovixSelects() {
+                document.querySelectorAll('select:not([data-native-select])').forEach((select) => {
+                    if (select.dataset.rovixEnhanced) return;
+                    select.dataset.rovixEnhanced = '1';
+
+                    const fullOnMobile = select.classList.contains('w-full');
+                    const isFullForm = fullOnMobile && !select.classList.contains('sm:w-auto');
+                    select.classList.add('sr-only');
+                    select.tabIndex = -1;
+
+                    const trigger = document.createElement('button');
+                    trigger.type = 'button';
+                    trigger.disabled = select.disabled;
+                    trigger.setAttribute('aria-haspopup', 'listbox');
+                    trigger.setAttribute('aria-expanded', 'false');
+                    trigger.className = isFullForm
+                        ? 'rovix-select-trigger w-full inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50/60 focus:border-[#0F172A] text-[#101010] text-[13px] transition cursor-pointer outline-none disabled:opacity-60 disabled:cursor-not-allowed'
+                        : (fullOnMobile ? 'w-full sm:w-auto ' : '') +
+                          'rovix-select-trigger inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 hover:bg-white focus:bg-white focus:border-[#0F172A] text-[#101010] text-[12px] font-medium transition cursor-pointer outline-none max-w-full disabled:opacity-60 disabled:cursor-not-allowed';
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = isFullForm ? 'truncate text-left' : 'whitespace-nowrap';
+                    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    chevron.setAttribute('class', 'w-3.5 h-3.5 text-slate-400 shrink-0');
+                    chevron.setAttribute('viewBox', '0 0 24 24');
+                    chevron.setAttribute('fill', 'none');
+                    chevron.setAttribute('stroke', 'currentColor');
+                    chevron.setAttribute('stroke-width', '2');
+                    chevron.innerHTML = '<polyline points="6 9 12 15 18 9"/>';
+                    trigger.append(labelSpan, chevron);
+
+                    const menu = document.createElement('div');
+                    menu.setAttribute('role', 'listbox');
+                    menu.className = 'rovix-select-menu hidden fixed z-[1300] min-w-[200px] max-w-[min(420px,calc(100vw-24px))] max-h-64 overflow-y-auto rounded-2xl bg-white border border-slate-200/90 shadow-xl p-1.5 space-y-0.5';
+
+                    function renderMenu() {
+                        const selectedOpt = select.options[select.selectedIndex];
+                        labelSpan.textContent = selectedOpt ? selectedOpt.textContent.trim() : '';
+                        labelSpan.classList.toggle('text-slate-400', Boolean(selectedOpt && selectedOpt.value === ''));
+                        trigger.disabled = select.disabled;
+                        menu.innerHTML = '';
+
+                        Array.from(select.options).forEach((opt) => {
+                            const isSelected = opt.selected;
+                            const isDisabled = opt.disabled;
+                            const item = document.createElement('button');
+                            item.type = 'button';
+                            item.disabled = isDisabled;
+                            item.setAttribute('role', 'option');
+                            item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                            item.className = 'w-full px-3 py-2 rounded-xl text-[12px] flex items-center justify-between gap-3 text-left transition ' +
+                                (isDisabled
+                                    ? 'text-slate-300 cursor-not-allowed'
+                                    : (isSelected ? 'bg-[#F3F7F2] text-[#15803D] font-medium' : 'text-slate-700 hover:bg-slate-100/80 hover:text-[#101010]'));
+
+                            const textSpan = document.createElement('span');
+                            textSpan.textContent = opt.textContent.trim();
+                            item.appendChild(textSpan);
+
+                            if (isSelected && !isDisabled) {
+                                const check = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                                check.setAttribute('class', 'w-3.5 h-3.5 text-[#16A34A] shrink-0');
+                                check.setAttribute('viewBox', '0 0 24 24');
+                                check.setAttribute('fill', 'none');
+                                check.setAttribute('stroke', 'currentColor');
+                                check.setAttribute('stroke-width', '2.5');
+                                check.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+                                item.appendChild(check);
+                            }
+
+                            if (!isDisabled) {
+                                item.addEventListener('click', () => {
+                                    const changed = select.value !== opt.value;
+                                    select.value = opt.value;
+                                    trigger.classList.remove('border-red-500');
+                                    renderMenu();
+                                    closeAllSelectMenus();
+                                    if (changed) {
+                                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                                    }
+                                });
+                            }
+
+                            menu.appendChild(item);
+                        });
+                    }
+
+                    renderMenu();
+                    select.parentNode.insertBefore(trigger, select.nextSibling);
+                    document.body.appendChild(menu);
+
+                    select.addEventListener('rovix:sync', renderMenu);
+                    select.addEventListener('change', renderMenu);
+                    select.addEventListener('invalid', (e) => {
+                        e.preventDefault();
+                        trigger.classList.add('border-red-500');
+                        trigger.focus();
+                        if (menu.classList.contains('hidden')) {
+                            trigger.click();
+                        }
+                    });
+
+                    trigger.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (select.disabled) return;
+                        const willOpen = menu.classList.contains('hidden');
+                        closeAllSelectMenus();
+                        if (!willOpen) return;
+
+                        renderMenu();
+                        menu.classList.remove('hidden');
+                        trigger.setAttribute('aria-expanded', 'true');
+
+                        const rect = trigger.getBoundingClientRect();
+                        if (isFullForm) {
+                            menu.style.width = `${rect.width}px`;
+                        }
+                        const menuW = Math.max(menu.offsetWidth, rect.width);
+                        const menuH = menu.offsetHeight || 220;
+                        const openUp = (window.innerHeight - rect.bottom) < menuH + 16 && rect.top > menuH;
+                        menu.style.minWidth = `${Math.max(rect.width, 200)}px`;
+                        menu.style.top = openUp ? `${Math.max(8, rect.top - menuH - 6)}px` : `${rect.bottom + 6}px`;
+                        menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - menuW - 8))}px`;
+                    });
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.rovix-select-menu') && !e.target.closest('.rovix-select-trigger')) {
+                    closeAllSelectMenus();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.querySelector('.rovix-select-menu:not(.hidden)')) {
+                    e.stopPropagation();
+                    closeAllSelectMenus();
+                }
+            }, true);
+            window.addEventListener('scroll', (e) => {
+                if (e.target && e.target.closest && e.target.closest('.rovix-select-menu')) return;
+                closeAllSelectMenus();
+            }, true);
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initRovixSelects);
+            } else {
+                initRovixSelects();
+            }
+        })();
+    </script>
+
+    @if($hasFlashDialog)
+        <script>
+            document.getElementById('rovixDialogConfirmBtn')?.focus();
+        </script>
+    @endif
 
 </body>
 </html>

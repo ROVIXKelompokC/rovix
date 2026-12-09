@@ -61,14 +61,17 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email', 'max:100', 'unique:users,email'],
-            'phone_number' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/', 'max:100', 'unique:users,email'],
+            'phone_number' => ['required', 'string', 'regex:/^(\+62|62|0)[0-9]{8,14}$/', 'max:20'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus mencantumkan domain lengkap (contoh: nama@email.com).',
             'email.unique' => 'Email sudah terdaftar di sistem ROVIX.',
             'phone_number.required' => 'Nomor telepon aktif wajib diisi.',
+            'phone_number.regex' => 'Nomor telepon harus berupa 10–15 digit angka yang valid (contoh: 081234567890).',
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);

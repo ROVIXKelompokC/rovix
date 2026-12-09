@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah Status Verifikasi & Triage ' . $report->ticket_code . ' — ROVIX')
-@section('header', 'Ubah Status Verifikasi & Triage: ' . $report->ticket_code)
-@section('subheader', 'Koreksi keputusan verifikasi, penyesuaian klasifikasi kerusakan/wilayah, penggabungan duplikat, dan pembaruan catatan Audit Log (SCRUM-62)')
+@section('title', 'Ubah Status ' . $report->ticket_code . ' — ROVIX')
+@section('header', 'Ubah Status Tiket: ' . $report->ticket_code)
+@section('subheader', 'Perbarui keputusan verifikasi, klasifikasi kerusakan, dan catatan audit')
 
 @section('content')
 @php
@@ -11,11 +11,11 @@
         : asset('storage/' . ltrim((string) $report->photo_url, '/'));
 @endphp
 
-<div class="space-y-4">
+<div class="space-y-5">
     @if(isset($errors) && $errors->any())
-        <div class="px-4 py-3 rounded bg-[#C76B45]/15 border-l-4 border-[#C76B45] text-[#263B36] text-xs">
-            <p class="font-bold mb-1">Validasi Gagal:</p>
-            <ul class="list-disc list-inside space-y-0.5">
+        <div class="px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-[13px]">
+            <p class="font-medium mb-1">Validasi Gagal:</p>
+            <ul class="list-disc list-inside space-y-0.5 text-[12px] text-red-800">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -23,101 +23,95 @@
         </div>
     @endif
 
-    <!-- Bar Navigasi Atas -->
-    <div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Toolbar Ringkas Atas -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-3 py-1 rounded bg-[#263B36] text-[#E9E5DA] font-mono-tech font-bold text-sm">
+            <a href="{{ route('admin.verification.show', $report->id) }}"
+                class="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 hover:text-[#101010] transition mr-1">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Kembali ke Detail</span>
+            </a>
+            <span class="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-mono-tech font-medium text-[12px]">
                 {{ $report->ticket_code }}
             </span>
-            <span class="px-2.5 py-1 rounded font-mono-tech font-semibold uppercase text-xs bg-[#E9E5DA] text-[#263B36] border border-[#263B36]/20">
-                Status Saat Ini: {{ strtoupper($report->status) }}
+            <span class="px-2.5 py-1 rounded-full font-medium text-[12px] bg-slate-100 text-slate-700">
+                {{ ucfirst(str_replace('_', ' ', $report->status)) }}
             </span>
-            <span class="text-xs text-[#353A37]/75">
-                Pelapor: <strong>{{ $report->user->name ?? 'Warga Pelapor' }}</strong>
+            <span class="text-[12px] text-slate-500">
+                {{ $report->user->name ?? 'Warga Pelapor' }}
             </span>
         </div>
 
-        <div class="flex items-center gap-2">
-            <a href="{{ route('admin.verification.show', $report->id) }}"
-                class="px-3.5 py-1.5 bg-[#E9E5DA] hover:bg-[#A7B5A0]/35 text-[#263B36] border border-[#263B36]/20 rounded text-xs font-semibold transition">
-                &larr; Kembali ke Detail Tiket
-            </a>
-            <a href="{{ route('admin.verification.index') }}"
-                class="px-3.5 py-1.5 bg-[#263B36] hover:bg-[#1d2e2a] text-[#E9E5DA] rounded text-xs font-semibold transition">
-                Daftar Antrean
-            </a>
-        </div>
+        <a href="{{ route('admin.verification.index') }}"
+            class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium transition">
+            Daftar Antrean
+        </a>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Form Utama Ubah Status Verifikasi & Triage (7 Kolom) -->
-        <div class="lg:col-span-7 space-y-4">
-            <div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden">
-                <div class="px-4 py-3 border-b border-[#263B36]/15 flex items-center justify-between">
-                    <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">
-                        Formulir Ubah Status Verifikasi & Catatan Audit (SCRUM-62)
-                    </h3>
-                    <span class="font-mono-tech text-[10px] uppercase text-[#C76B45] font-semibold">
-                        AUDIT TRAIL TRACKED
-                    </span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Kolom Kiri (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-5">
+            <div class="rovix-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100">
+                    <h3 class="font-medium text-[#101010] text-[14px]">Formulir Ubah Status Verifikasi</h3>
                 </div>
 
-                <form action="{{ route('admin.verification.update', $report->id) }}" method="POST" class="p-4 space-y-4">
+                <form action="{{ route('admin.verification.update', $report->id) }}" method="POST" class="p-5 space-y-4">
                     @csrf
                     @method('PUT')
 
                     <div>
-                        <label class="block text-xs font-bold text-[#263B36] mb-1.5">
-                            Status Verifikasi Tiket <span class="text-[#C76B45]">*</span>
+                        <label class="block text-[12px] font-medium text-[#101010] mb-2">
+                            Status verifikasi <span class="text-red-600">*</span>
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <label class="cursor-pointer rounded-lg border p-3 text-xs transition {{ old('status', $report->status) === 'submitted' ? 'bg-[#C76B45]/15 border-[#C76B45]' : 'bg-white border-[#263B36]/20 hover:bg-[#E9E5DA]/60' }}">
-                                <div class="flex items-center gap-2 font-bold text-[#263B36]">
-                                    <input type="radio" name="status" value="submitted" {{ old('status', $report->status) === 'submitted' ? 'checked' : '' }}>
-                                    <span>SUBMITTED</span>
+                            <label class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 has-[:checked]:bg-amber-50/70 has-[:checked]:border-amber-400 p-3 text-[13px] transition">
+                                <div class="flex items-center gap-2 font-medium text-[#101010]">
+                                    <input type="radio" name="status" value="submitted" class="accent-amber-600" {{ old('status', $report->status) === 'submitted' ? 'checked' : '' }}>
+                                    <span>Submitted</span>
                                 </div>
-                                <p class="text-[11px] text-[#353A37]/75 mt-1">Kembalikan ke antrean tunggu verifikasi ulang.</p>
+                                <p class="text-[11px] text-slate-500 mt-1">Menunggu verifikasi</p>
                             </label>
 
-                            <label class="cursor-pointer rounded-lg border p-3 text-xs transition {{ old('status', $report->status) === 'verified' ? 'bg-amber-500/15 border-amber-700' : 'bg-white border-[#263B36]/20 hover:bg-[#E9E5DA]/60' }}">
-                                <div class="flex items-center gap-2 font-bold text-amber-900">
-                                    <input type="radio" name="status" value="verified" {{ old('status', $report->status) === 'verified' ? 'checked' : '' }}>
-                                    <span>VERIFIED</span>
+                            <label class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 has-[:checked]:bg-emerald-50/70 has-[:checked]:border-[#16A34A] p-3 text-[13px] transition">
+                                <div class="flex items-center gap-2 font-medium text-[#15803D]">
+                                    <input type="radio" name="status" value="verified" class="accent-[#16A34A]" {{ old('status', $report->status) === 'verified' ? 'checked' : '' }}>
+                                    <span>Verified</span>
                                 </div>
-                                <p class="text-[11px] text-[#353A37]/75 mt-1">Valid & layak diteruskan ke disposisi SPK PU.</p>
+                                <p class="text-[11px] text-slate-500 mt-1">Siap diteruskan ke SPK</p>
                             </label>
 
-                            <label class="cursor-pointer rounded-lg border p-3 text-xs transition {{ old('status', $report->status) === 'rejected' ? 'bg-red-100 border-red-600' : 'bg-white border-[#263B36]/20 hover:bg-[#E9E5DA]/60' }}">
-                                <div class="flex items-center gap-2 font-bold text-red-800">
-                                    <input type="radio" name="status" value="rejected" {{ old('status', $report->status) === 'rejected' ? 'checked' : '' }}>
-                                    <span>REJECTED</span>
+                            <label class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 has-[:checked]:bg-red-50/70 has-[:checked]:border-red-400 p-3 text-[13px] transition">
+                                <div class="flex items-center gap-2 font-medium text-red-700">
+                                    <input type="radio" name="status" value="rejected" class="accent-red-600" {{ old('status', $report->status) === 'rejected' ? 'checked' : '' }}>
+                                    <span>Rejected</span>
                                 </div>
-                                <p class="text-[11px] text-[#353A37]/75 mt-1">Tolak karena indikasi spam, tidak relevan, atau duplikat.</p>
+                                <p class="text-[11px] text-slate-500 mt-1">Spam atau duplikat</p>
                             </label>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#263B36]/10">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
                         <div>
-                            <label class="block text-xs font-bold text-[#263B36] mb-1">
-                                Penyesuaian Kategori Triage
+                            <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
+                                Kategori kerusakan
                             </label>
                             <select name="category_id"
-                                class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">
+                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none">
                                 @foreach($categories as $category)
                                     <option value="{{ $category->id }}" {{ (int) old('category_id', $report->category_id) === (int) $category->id ? 'selected' : '' }}>
-                                        [Severity Lv.{{ $category->severity_level }}] {{ $category->category_name }}
+                                        [Lv.{{ $category->severity_level }}] {{ $category->category_name }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-[#263B36] mb-1">
-                                Penyesuaian Zona Wilayah Kecamatan
+                            <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
+                                Wilayah kecamatan
                             </label>
                             <select name="district_id"
-                                class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">
+                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none">
                                 @foreach($districts as $district)
                                     <option value="{{ $district->id }}" {{ (int) old('district_id', $report->district_id) === (int) $district->id ? 'selected' : '' }}>
                                         {{ $district->name }} ({{ $district->city_code }})
@@ -128,127 +122,131 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-[#263B36] mb-1">
-                            Pengaitan Tiket Induk / `parent_report_id` (Opsional — Khusus Merge Duplikat)
+                        <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
+                            Kaitkan ke tiket induk <span class="font-normal text-slate-400">(opsional, jika duplikat)</span>
                         </label>
                         <select name="parent_report_id"
-                            class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">
-                            <option value="">-- Tidak Dikaitkan (Bukan Duplikat) --</option>
+                            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none">
+                            <option value="">Tidak dikaitkan (bukan duplikat)</option>
                             @foreach($parentCandidates ?? [] as $candidate)
                                 <option value="{{ $candidate->id }}" {{ (int) old('parent_report_id', $report->parent_report_id) === (int) $candidate->id ? 'selected' : '' }}>
-                                    {{ $candidate->ticket_code }} ({{ strtoupper($candidate->status) }} • {{ $candidate->district->name ?? '-' }}) — {{ \Illuminate\Support\Str::limit($candidate->description, 55) }}
+                                    {{ $candidate->ticket_code }} &bull; {{ ucfirst(str_replace('_', ' ', $candidate->status)) }} &bull; {{ $candidate->district->name ?? '-' }}
                                 </option>
                             @endforeach
                         </select>
-                        <p class="text-[11px] text-[#353A37]/70 mt-1">
-                            Jika diisi, laporan ini otomatis berstatus <code class="font-mono-tech">REJECTED</code> dan terhubung ke <code class="font-mono-tech">parent_report_id</code> tiket induk terpilih (SCRUM-64).
-                        </p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-[#263B36] mb-1">
-                            Catatan Audit / Alasan Perubahan Verifikasi <span class="text-[#C76B45]">*</span>
+                        <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
+                            Catatan perubahan <span class="text-red-600">*</span>
                         </label>
-                        <textarea name="notes" rows="3" required
-                            placeholder="Tuliskan alasan perubahan status verifikasi atau pembaruan catatan triage..."
-                            class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37] focus:border-[#263B36] outline-none">{{ old('notes') }}</textarea>
-                        <p class="text-[11px] text-[#353A37]/70 mt-1">
-                            Setiap perubahan status maupun koreksi triage dicatat otomatis ke tabel <code class="font-mono-tech">audit_logs</code> beserta identitas Admin Verifikator.
-                        </p>
+                        <textarea name="notes" rows="2" required
+                            placeholder="Tuliskan alasan perubahan status atau penyesuaian data..."
+                            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none transition">{{ old('notes') }}</textarea>
                     </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#263B36]/15">
+                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                         <a href="{{ route('admin.verification.show', $report->id) }}"
-                            class="px-4 py-2 rounded bg-[#E9E5DA] hover:bg-[#A7B5A0]/35 text-[#353A37] text-xs font-semibold transition">
+                            class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 text-[12px] font-medium transition">
                             Batal
                         </a>
                         <button type="submit"
-                            class="px-5 py-2 rounded bg-[#263B36] hover:bg-[#1d2e2a] text-white text-xs font-semibold transition">
-                            Simpan Perubahan Verifikasi & Audit Log
+                            class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition">
+                            Simpan Perubahan
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Panel Merge Duplikat Spasial (< 30m) -->
             @if($nearbyReports->isNotEmpty())
-                <div class="bg-[#F4F1EA] rounded-lg border border-amber-700/35 p-4 space-y-3">
-                    <div class="flex items-center justify-between border-b border-[#263B36]/10 pb-2">
-                        <h4 class="font-bold text-xs uppercase tracking-wider text-amber-900">
-                            Penggabungan Laporan Duplikat (Merge Duplikat &lt; 30m)
-                        </h4>
-                        <span class="px-2 py-0.5 rounded bg-[#C76B45] text-white font-mono-tech text-[10px] font-bold">
-                            {{ $nearbyReports->count() }} KANDIDAT
+                <div class="rovix-card overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                        <h4 class="font-medium text-[14px] text-[#101010]">Duplikasi Terdekat (&lt; 30m)</h4>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-mono-tech text-[11px] font-medium">
+                            {{ $nearbyReports->count() }} Kandidat
                         </span>
                     </div>
 
-                    <form action="{{ route('admin.verification.merge', $report->id) }}" method="POST" class="space-y-3 text-xs">
+                    <form action="{{ route('admin.verification.merge', $report->id) }}" method="POST" class="p-5 space-y-3.5 text-[13px]">
                         @csrf
                         <div>
-                            <label class="block font-semibold text-[#263B36] mb-1">Pilih Tiket Utama (Induk)</label>
+                            <label class="block text-[12px] font-medium text-[#101010] mb-1.5">Tiket induk</label>
                             <select name="target_report_id" required
-                                class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37]">
+                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010]">
                                 @foreach($nearbyReports as $nearby)
                                     <option value="{{ $nearby->id }}">
-                                        {{ $nearby->ticket_code }} ({{ $nearby->distance_meters }}m • {{ strtoupper($nearby->status) }}) — {{ \Illuminate\Support\Str::limit($nearby->description, 60) }}
+                                        {{ $nearby->ticket_code }} &bull; {{ $nearby->distance_meters }} m &bull; {{ ucfirst($nearby->status) }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label class="block font-semibold text-[#263B36] mb-1">Catatan Penggabungan (Opsional)</label>
-                            <input type="text" name="notes" placeholder="Contoh: Titik lubang jalan identik pada ruas yang sama"
-                                class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-xs text-[#353A37]">
+                            <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
+                                Catatan <span class="font-normal text-slate-400">(opsional)</span>
+                            </label>
+                            <input type="text" name="notes" placeholder="Contoh: Titik lubang jalan yang sama..."
+                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none transition">
                         </div>
-                        <button type="submit"
-                            class="px-4 py-2 rounded bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold text-xs transition">
-                            Gabungkan (Merge) sebagai Duplikat
-                        </button>
+                        <div class="flex justify-end">
+                            <button type="submit"
+                                class="px-4 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white font-medium text-[12px] transition">
+                                Gabungkan Duplikat
+                            </button>
+                        </div>
                     </form>
                 </div>
             @endif
         </div>
 
-        <!-- Ringkasan Bukti Laporan & Riwayat Audit Log (5 Kolom) -->
-        <div class="lg:col-span-5 space-y-4">
-            <div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-4 space-y-3 text-xs">
-                <h4 class="font-bold text-xs uppercase tracking-wider text-[#263B36] border-b border-[#263B36]/10 pb-2">
-                    Ringkasan Bukti Tiket
-                </h4>
-                <div class="w-full h-48 rounded overflow-hidden bg-[#263B36] border border-[#263B36]/20">
-                    <img src="{{ $photoSrc }}" alt="Foto {{ $report->ticket_code }}" class="w-full h-full object-cover"
-                        onerror="this.style.display='none';">
+        <!-- Kolom Kanan (5 Kolom) -->
+        <div class="lg:col-span-5 space-y-5">
+            <div class="rovix-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="font-medium text-[14px] text-[#101010]">Ringkasan Bukti</h4>
+                    <span class="font-mono-tech text-[12px] {{ $report->ai_validation ? 'text-[#15803D]' : 'text-amber-700' }}">
+                        AI {{ number_format((float) $report->ai_confidence, 1) }}% ({{ $report->ai_validation ? 'Valid' : 'Cek Manual' }})
+                    </span>
                 </div>
-                <p class="text-[#353A37] leading-relaxed">{{ $report->description }}</p>
-                <div class="font-mono-tech text-[11px] text-[#353A37]/80 bg-[#E9E5DA] p-2.5 rounded">
-                    <div>Skor AI Vision: <strong>{{ number_format((float) $report->ai_confidence, 2) }}%</strong> ({{ $report->ai_validation ? 'Valid' : 'Perlu Cek Manual' }})</div>
-                    <div>Koordinat: {{ $report->latitude }}, {{ $report->longitude }}</div>
+                <div class="p-5 space-y-3.5 text-[13px]">
+                    <div class="w-full h-44 rounded-xl overflow-hidden bg-slate-900 border border-slate-100">
+                        <img src="{{ $photoSrc }}" alt="Foto {{ $report->ticket_code }}" class="w-full h-full object-cover"
+                            onerror="this.style.display='none';">
+                    </div>
+                    <p class="text-[#101010] leading-5">{{ $report->description }}</p>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+                        <span>Koordinat GPS</span>
+                        <span class="font-mono-tech text-[#101010]">{{ $report->latitude }}, {{ $report->longitude }}</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-4 space-y-2.5 text-xs">
-                <h4 class="font-bold text-xs uppercase tracking-wider text-[#263B36] border-b border-[#263B36]/10 pb-2">
-                    Riwayat Audit Log & Koreksi Catatan
-                </h4>
-                @forelse($report->auditLogs as $log)
-                    <div class="p-3 rounded bg-[#E9E5DA] border border-[#263B36]/10 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-mono-tech font-bold text-[#263B36] text-[11px]">{{ $log->action_name }}</span>
-                            <span class="font-mono-tech text-[10px] text-[#353A37]/70">{{ $log->created_at?->format('d/m/Y H:i') }}</span>
-                        </div>
-                        <form action="{{ route('admin.verification.audit-logs.update', [$report->id, $log->id]) }}" method="POST" class="flex items-center gap-1.5 pt-1">
-                            @csrf
-                            @method('PATCH')
-                            <input type="text" name="notes" required placeholder="Perbarui keterangan log ini..."
-                                class="flex-1 px-2.5 py-1 rounded border border-[#263B36]/20 bg-white text-[11px] text-[#353A37]">
-                            <button type="submit" class="px-2.5 py-1 rounded bg-[#263B36] text-white text-[10px] font-semibold">
-                                Perbarui
-                            </button>
-                        </form>
+            <div class="rovix-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100">
+                    <h4 class="font-medium text-[14px] text-[#101010]">Koreksi Catatan Audit</h4>
+                </div>
+                @if($report->auditLogs->isNotEmpty())
+                    <div class="divide-y divide-slate-100 text-[13px]">
+                        @foreach($report->auditLogs as $log)
+                            <div class="px-5 py-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono-tech font-medium text-[#101010] text-[12px]">{{ $log->action_name }}</span>
+                                    <span class="font-mono-tech text-[11px] text-slate-400">{{ $log->created_at?->format('d/m/Y H:i') }}</span>
+                                </div>
+                                <form action="{{ route('admin.verification.audit-logs.update', [$report->id, $log->id]) }}" method="POST" class="flex items-center gap-2">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="text" name="notes" required placeholder="Perbarui keterangan log ini..."
+                                        class="flex-1 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 focus:bg-white text-[12px] text-[#101010] focus:border-[#0F172A] outline-none transition">
+                                    <button type="submit" class="px-3 py-1.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium transition shrink-0">
+                                        Perbarui
+                                    </button>
+                                </form>
+                            </div>
+                        @endforeach
                     </div>
-                @empty
-                    <p class="text-[#353A37]/60 text-center py-2">Belum ada riwayat Audit Log.</p>
-                @endforelse
+                @else
+                    <p class="px-5 py-4 text-[12px] text-slate-400 text-center">Belum ada riwayat Audit Log.</p>
+                @endif
             </div>
         </div>
     </div>

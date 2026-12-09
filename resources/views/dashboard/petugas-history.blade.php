@@ -1,68 +1,86 @@
 @extends('layouts.app')
 
 @section('title', 'Riwayat Pengerjaan SPK — ROVIX')
-@section('header', 'Riwayat Pengerjaan SPK (History)')
+@section('header', 'Riwayat Pengerjaan SPK')
 @section('subheader', 'Daftar Surat Perintah Kerja (SPK) yang telah selesai dikerjakan di lapangan')
 
 @section('content')
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-    <div class="bg-[#F4F1EA] px-4 py-2.5 rounded-lg border border-[#263B36]/15 flex items-baseline justify-between">
-        <p class="text-[10px] font-mono-tech text-[#353A37]/70 uppercase">Total Selesai</p>
-        <p class="text-xl font-bold font-mono-tech text-[#263B36]">{{ $stats['completed'] }}</p>
-    </div>
-    <div class="bg-[#F4F1EA] px-4 py-2.5 rounded-lg border border-[#263B36]/15 flex items-baseline justify-between">
-        <p class="text-[10px] font-mono-tech text-[#353A37]/70 uppercase">Sedang Dikerjakan</p>
-        <p class="text-xl font-bold font-mono-tech text-[#C76B45]">{{ $stats['in_progress'] }}</p>
-    </div>
-    <div class="bg-[#F4F1EA] px-4 py-2.5 rounded-lg border border-[#263B36]/15 flex items-baseline justify-between">
-        <p class="text-[10px] font-mono-tech text-[#353A37]/70 uppercase">SPK Ditugaskan</p>
-        <p class="text-xl font-bold font-mono-tech text-[#263B36]">{{ $stats['assigned'] }}</p>
-    </div>
-</div>
-
-<div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden">
-    <div class="px-4 py-3 border-b border-[#263B36]/15 flex flex-wrap items-center justify-between gap-2">
-        <div>
-            <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">Arsip Riwayat SPK Selesai ({{ auth()->user()->name }})</h3>
+<div class="space-y-6">
+    <!-- Baris 1: 3 Kartu Metrik Ringkas -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-baseline justify-between gap-2">
+            <p class="text-[13px] font-medium text-slate-600">Total Selesai</p>
+            <p class="text-[22px] font-semibold font-mono-tech text-[#16A34A]">{{ $stats['completed'] }}</p>
         </div>
-        <a href="{{ route('petugas.dashboard') }}" class="px-3 py-1 bg-[#263B36] text-white rounded text-xs font-semibold hover:bg-[#1d2e2a] transition">
-            &larr; Kembali ke Tugas Aktif
-        </a>
+
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-baseline justify-between gap-2">
+            <p class="text-[13px] font-medium text-slate-600">Sedang Dikerjakan</p>
+            <p class="text-[22px] font-semibold font-mono-tech text-[#101010]">{{ $stats['in_progress'] }}</p>
+        </div>
+
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-baseline justify-between gap-2">
+            <p class="text-[13px] font-medium text-slate-600">SPK Ditugaskan</p>
+            <p class="text-[22px] font-semibold font-mono-tech text-amber-600">{{ $stats['assigned'] }}</p>
+        </div>
     </div>
 
-    <div class="divide-y divide-[#263B36]/10">
-        @forelse($historyWorkOrders as $wo)
-        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#E9E5DA]/50">
+    <!-- Baris 2: Arsip Riwayat -->
+    <div class="rovix-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="px-2 py-0.5 bg-[#263B36] text-[#E9E5DA] font-mono-tech font-semibold text-xs rounded">{{ $wo->spk_number }}</span>
-                    <span class="px-2 py-0.5 bg-[#A7B5A0]/40 text-[#263B36] font-mono-tech font-semibold text-[10px] uppercase rounded">COMPLETED</span>
-                    <span class="text-xs font-mono-tech text-[#353A37]/70">Selesai: {{ $wo->updated_at?->format('d/m/Y H:i') }}</span>
-                </div>
-                <p class="font-semibold text-[#353A37] text-sm">{{ $wo->report->description ?? '-' }}</p>
-                <p class="text-xs text-[#353A37]/75 mt-0.5">
-                    Tiket: <span class="font-mono-tech">{{ $wo->report->ticket_code ?? '-' }}</span> • Wilayah: {{ $wo->report->district->name ?? '-' }} • Kategori: {{ $wo->report->category->category_name ?? '-' }}
-                </p>
-                @if($wo->repair_notes)
-                <p class="text-xs text-[#263B36] mt-1.5 bg-[#E9E5DA] px-2.5 py-1.5 rounded border border-[#263B36]/10">
-                    <strong>Catatan Perbaikan:</strong> {{ $wo->repair_notes }}
-                </p>
-                @endif
+                <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Arsip Riwayat SPK Selesai</h3>
+                <p class="text-[12px] text-slate-500 mt-0.5">Petugas: {{ auth()->user()->name }}</p>
             </div>
+            <a href="{{ route('petugas.dashboard') }}"
+                class="px-4 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-full text-[12px] font-medium transition inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Kembali ke Tugas Aktif</span>
+            </a>
+        </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                @if($wo->report && $wo->report->rating)
-                    <span class="px-2.5 py-1 rounded bg-[#A7B5A0]/30 text-[#263B36] font-mono-tech font-semibold text-xs">
-                        Rating Warga: {{ $wo->report->rating->score }}/5
-                    </span>
-                @endif
-            </div>
+        <div class="divide-y divide-slate-100">
+            @forelse($historyWorkOrders as $wo)
+                <div class="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-slate-50/70 transition-colors">
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 bg-[#0F172A] text-white font-mono-tech font-medium text-[12px] rounded-full">{{ $wo->spk_number }}</span>
+                            <span class="px-2.5 py-0.5 bg-emerald-50 text-[#15803D] font-medium text-[12px] rounded-full">Completed</span>
+                            <span class="text-[12px] font-mono-tech text-slate-400">Selesai: {{ $wo->updated_at?->format('d/m/Y H:i') }}</span>
+                        </div>
+
+                        <p class="font-medium text-[#101010] text-[14px] leading-6">{{ $wo->report->description ?? '-' }}</p>
+
+                        <p class="text-[12px] text-slate-500">
+                            Tiket <span class="font-mono-tech font-medium text-slate-700">{{ $wo->report->ticket_code ?? '-' }}</span>
+                            / {{ $wo->report->district->name ?? '-' }}
+                            / {{ $wo->report->category->category_name ?? '-' }}
+                        </p>
+
+                        @if($wo->repair_notes)
+                            <p class="text-[12px] text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200/70 whitespace-pre-line">
+                                <strong class="font-medium text-[#101010]">Catatan Perbaikan:</strong> {{ $wo->repair_notes }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0 sm:pt-1">
+                        @if($wo->report && $wo->report->rating)
+                            <span class="px-3 py-1.5 rounded-full bg-[#F3F7F2] text-[#15803D] border border-emerald-200/70 font-mono-tech font-medium text-[12px]">
+                                Rating Warga: {{ $wo->report->rating->score }}/5
+                            </span>
+                        @endif
+                        <a href="{{ route('petugas.work-orders.show', $wo) }}"
+                            class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium transition">
+                            Detail
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="p-10 text-center text-slate-500 text-[13px]">
+                    Belum ada riwayat SPK yang diselesaikan.
+                </div>
+            @endforelse
         </div>
-        @empty
-        <div class="p-8 text-center text-[#353A37]/60 text-xs">
-            Belum ada riwayat SPK yang diselesaikan.
-        </div>
-        @endforelse
     </div>
 </div>
 @endsection

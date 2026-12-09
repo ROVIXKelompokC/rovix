@@ -2,108 +2,111 @@
 
 @section('title', 'Dashboard Admin — ROVIX')
 @section('header', 'Dashboard Admin & Pemantauan Peta GIS')
-@section('subheader', 'Dinas Pekerjaan Umum • Pemantauan Titik Kerusakan Jalan, Validasi AI, & Penugasan SPK')
+@section('subheader', 'Pemantauan titik kerusakan jalan, validasi AI, beban kerja petugas, dan penugasan SPK')
 
 @section('content')
-<div class="flex-1 flex flex-col gap-2.5 min-h-0">
-    <!-- Baris 1: 4 Kartu Metrik Ringkas (Shrink-0) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0">
-        <div class="bg-[#F4F1EA] rounded-lg px-3.5 py-2 border border-[#263B36]/15">
-            <div class="flex items-center justify-between text-[10px] font-mono-tech uppercase text-[#353A37]/70">
-                <span>Total Laporan</span>
-                <span class="w-2 h-2 rounded-full bg-[#263B36] shrink-0"></span>
+<div class="space-y-6">
+    <!-- Baris 1: 4 Kartu Metrik Ringkas -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-slate-600 tracking-[-0.01em] truncate">Total Laporan</p>
+                <p class="text-[12px] text-slate-500 mt-1 truncate">
+                    <span class="font-medium text-amber-700 font-mono-tech">{{ $stats['submitted_reports'] }}</span> menunggu verifikasi
+                </p>
             </div>
-            <div class="flex items-baseline justify-between mt-0.5">
-                <p class="text-lg font-bold font-mono-tech text-[#263B36]">{{ $stats['total_reports'] }}</p>
-                <span class="text-[11px] text-[#353A37]/75"><strong class="font-mono-tech text-[#C76B45]">{{ $stats['submitted_reports'] }}</strong> menunggu</span>
-            </div>
+            <p class="text-[24px] font-semibold font-mono-tech text-[#101010] tracking-[-0.01em] leading-8 shrink-0">{{ $stats['total_reports'] }}</p>
         </div>
 
-        <div class="bg-[#F4F1EA] rounded-lg px-3.5 py-2 border border-[#263B36]/15">
-            <div class="flex items-center justify-between text-[10px] font-mono-tech uppercase text-[#353A37]/70">
-                <span>SPK Diproses</span>
-                <span class="w-2 h-2 rounded-full bg-[#C76B45] shrink-0"></span>
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-slate-600 tracking-[-0.01em] truncate">SPK Diproses</p>
+                <p class="text-[12px] text-slate-500 mt-1 truncate">
+                    <span class="font-medium text-[#101010] font-mono-tech">{{ $stats['total_officers'] }}</span> petugas lapangan
+                </p>
             </div>
-            <div class="flex items-baseline justify-between mt-0.5">
-                <p class="text-lg font-bold font-mono-tech text-[#C76B45]">{{ $stats['in_progress_reports'] }}</p>
-                <span class="text-[11px] text-[#353A37]/75"><strong class="font-mono-tech text-[#263B36]">{{ $stats['total_officers'] }}</strong> petugas</span>
-            </div>
+            <p class="text-[24px] font-semibold font-mono-tech text-[#101010] tracking-[-0.01em] leading-8 shrink-0">{{ $stats['in_progress_reports'] }}</p>
         </div>
 
-        <div class="bg-[#F4F1EA] rounded-lg px-3.5 py-2 border border-[#263B36]/15">
-            <div class="flex items-center justify-between text-[10px] font-mono-tech uppercase text-[#353A37]/70">
-                <span>Perbaikan Selesai</span>
-                <span class="w-2 h-2 rounded-full bg-[#A7B5A0] shrink-0"></span>
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-slate-600 tracking-[-0.01em] truncate">Perbaikan Selesai</p>
+                <p class="text-[12px] text-slate-500 mt-1 truncate">
+                    Rating rata-rata <span class="font-medium text-[#101010] font-mono-tech">{{ $stats['avg_rating'] }}/5.0</span>
+                </p>
             </div>
-            <div class="flex items-baseline justify-between mt-0.5">
-                <p class="text-lg font-bold font-mono-tech text-[#263B36]">{{ $stats['resolved_reports'] }}</p>
-                <span class="text-[11px] text-[#353A37]/75">Rating: <strong class="font-mono-tech text-[#263B36]">{{ $stats['avg_rating'] }}/5.0</strong></span>
-            </div>
+            <p class="text-[24px] font-semibold font-mono-tech text-[#16A34A] tracking-[-0.01em] leading-8 shrink-0">{{ $stats['resolved_reports'] }}</p>
         </div>
 
-        <div class="bg-[#F4F1EA] rounded-lg px-3.5 py-2 border border-[#263B36]/15">
-            <div class="flex items-center justify-between text-[10px] font-mono-tech uppercase text-[#353A37]/70">
-                <span>Pengguna & Role</span>
-                <span class="w-2 h-2 rounded-full bg-[#353A37] shrink-0"></span>
+        <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[13px] font-medium text-slate-600 tracking-[-0.01em] truncate">Pengguna &amp; Role</p>
+                <p class="text-[12px] text-slate-500 mt-1 truncate">
+                    <span class="font-medium text-[#101010] font-mono-tech">{{ $stats['total_districts'] }}</span> wilayah aktif
+                </p>
             </div>
-            <div class="flex items-baseline justify-between mt-0.5">
-                <p class="text-lg font-bold font-mono-tech text-[#353A37]">{{ $stats['total_users'] }}</p>
-                <span class="text-[11px] text-[#353A37]/75"><strong class="font-mono-tech">{{ $stats['total_districts'] }}</strong> Wilayah</span>
-            </div>
+            <p class="text-[24px] font-semibold font-mono-tech text-[#101010] tracking-[-0.01em] leading-8 shrink-0">{{ $stats['total_users'] }}</p>
         </div>
     </div>
 
-    <!-- Baris 2 (Fleksibel): Kiri (7 Kolom) = Peta GIS, Kanan (5 Kolom) = Distribusi Beban Kerja Petugas -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 items-stretch">
-        <div class="lg:col-span-7 bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden flex flex-col min-h-[200px] lg:min-h-0">
-            <div class="px-3.5 py-1.5 border-b border-[#263B36]/15 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">Peta Sebaran Titik Kerusakan Jalan (Web GIS)</h3>
-                <span class="px-2 py-0.5 text-[10px] font-mono-tech font-semibold uppercase bg-[#A7B5A0]/30 text-[#263B36] rounded border border-[#263B36]/20">
-                    GPS AKTIF
+    <!-- Baris 2: Kiri (7 Kolom) = Peta GIS, Kanan (5 Kolom) = Distribusi Beban Kerja Petugas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-7 rovix-card overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Peta Sebaran Titik Kerusakan Jalan</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">Lokasi titik aduan terbaru berbasis Web GIS</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[12px] font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#16A34A]"></span>
+                    <span>GPS Aktif</span>
                 </span>
             </div>
-            <div id="adminMap" class="w-full z-0 flex-1 min-h-[180px] lg:min-h-[140px]"></div>
+            <div id="adminMap" class="w-full z-0 flex-1 min-h-[260px] sm:min-h-[320px]"></div>
         </div>
 
-        <div class="lg:col-span-5 bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden flex flex-col min-h-0">
-            <div class="px-3.5 py-1.5 border-b border-[#263B36]/15 flex items-center justify-between gap-2 shrink-0">
-                <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">Distribusi Beban Kerja & Jadwal Petugas</h3>
-                <span class="text-[10px] font-mono-tech text-[#353A37]/70 shrink-0">OTOMATIS</span>
+        <div class="lg:col-span-5 rovix-card overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Distribusi Beban Kerja Petugas</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">Peringkat kesiapan regu lapangan</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[12px] font-medium shrink-0">Otomatis</span>
             </div>
-            <div class="overflow-y-auto flex-1">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#263B36] text-[#E9E5DA] font-mono-tech text-[10px] uppercase sticky top-0">
+            <div class="overflow-y-auto flex-1 max-h-[360px]">
+                <table class="w-full text-left block sm:table">
+                    <thead class="hidden sm:table-header-group bg-[#F7F7F7] text-[#4A4A4A] text-[12px] font-medium border-b border-slate-100 sticky top-0">
                         <tr>
-                            <th class="px-3 py-1.5">Petugas & Wilayah</th>
-                            <th class="px-3 py-1.5 text-center">Beban SPK</th>
-                            <th class="px-3 py-1.5 text-right">Jadwal</th>
+                            <th class="px-5 py-3 font-medium">Petugas & Wilayah</th>
+                            <th class="px-4 py-3 font-medium text-center">Beban SPK</th>
+                            <th class="px-5 py-3 font-medium text-right">Jadwal</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#263B36]/10">
+                    <tbody class="block sm:table-row-group divide-y divide-slate-100 text-[13px] leading-5">
                         @forelse($rankedOfficers as $index => $officer)
-                        <tr class="hover:bg-[#E9E5DA]/60">
-                            <td class="px-3 py-2">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-mono-tech font-bold text-[11px] text-[#263B36]">#{{ $index + 1 }}</span>
-                                    <span class="font-semibold text-[#353A37] truncate">{{ preg_replace('/\s*\(.*?\)/', '', $officer->name) }}</span>
+                        <tr class="block sm:table-row p-4 sm:p-0 space-y-2 sm:space-y-0 hover:bg-slate-50/80 transition-colors">
+                            <td class="block sm:table-cell sm:px-5 sm:py-3.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono-tech font-medium text-[12px] text-slate-400">#{{ $index + 1 }}</span>
+                                    <span class="font-medium text-[#101010] truncate">{{ preg_replace('/\s*\(.*?\)/', '', $officer->name) }}</span>
                                     @if($index === 0)
-                                        <span class="px-1.5 py-0.5 rounded bg-[#C76B45] text-white font-mono-tech text-[9px] uppercase shrink-0">Prioritas</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#0F172A] text-white text-[11px] font-medium shrink-0">Prioritas</span>
                                     @endif
                                 </div>
-                                <p class="text-[10px] text-[#353A37]/70 mt-0.5">{{ $officer->district->name ?? 'Lintas Wilayah' }}</p>
+                                <p class="text-[12px] text-slate-500 mt-0.5">{{ $officer->district->name ?? 'Lintas Wilayah' }}</p>
                             </td>
-                            <td class="px-3 py-2 text-center font-mono-tech text-[11px] whitespace-nowrap">
-                                <span class="font-bold text-[#263B36]">{{ $officer->active_spk_count }}</span> Aktif
-                                <span class="text-[#353A37]/40">•</span>
-                                <span class="text-[#353A37]/75">{{ $officer->completed_spk_count }} Selesai</span>
+                            <td class="inline-block sm:table-cell sm:px-4 sm:py-3.5 sm:text-center font-mono-tech text-[12px] whitespace-nowrap mr-3 sm:mr-0">
+                                <span class="font-semibold text-[#101010]">{{ $officer->active_spk_count }}</span> Aktif
+                                <span class="text-slate-300 mx-1">/</span>
+                                <span class="text-slate-500">{{ $officer->completed_spk_count }} Selesai</span>
                             </td>
-                            <td class="px-3 py-2 text-right whitespace-nowrap">
+                            <td class="inline-block sm:table-cell sm:px-5 sm:py-3.5 sm:text-right whitespace-nowrap">
                                 @if($officer->has_schedule_conflict)
-                                    <span class="inline-block px-2 py-0.5 rounded bg-[#C76B45]/20 text-[#C76B45] font-mono-tech font-semibold text-[10px]">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium text-[12px]">
                                         Terjadwal
                                     </span>
                                 @else
-                                    <span class="inline-block px-2 py-0.5 rounded bg-[#A7B5A0]/40 text-[#263B36] font-mono-tech font-semibold text-[10px]">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#15803D] font-medium text-[12px]">
                                         Tersedia
                                     </span>
                                 @endif
@@ -111,7 +114,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="3" class="px-3 py-4 text-center text-[#353A37]/60">Belum ada petugas terdaftar.</td>
+                            <td colspan="3" class="px-5 py-8 text-center text-slate-400 text-[13px]">Belum ada petugas terdaftar.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -120,46 +123,54 @@
         </div>
     </div>
 
-    <!-- Baris 3 (Fleksibel): Kiri (7 Kolom) = Tiket Laporan Terbaru, Kanan (5 Kolom) = SPK Aktif -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 items-stretch">
-        <div class="lg:col-span-7 bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden flex flex-col min-h-0">
-            <div class="px-3.5 py-1.5 border-b border-[#263B36]/15 flex items-center justify-between gap-2 shrink-0">
-                <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">Tiket Laporan Kerusakan Terbaru</h3>
-                <span class="text-[10px] font-mono-tech text-[#353A37]/70 shrink-0">5 TIKET TERAKHIR</span>
+    <!-- Baris 3: Kiri (7 Kolom) = Tiket Laporan Terbaru, Kanan (5 Kolom) = SPK Aktif -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-7 rovix-card overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Tiket Laporan Kerusakan Terbaru</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">5 laporan pengaduan terakhir yang masuk</p>
+                </div>
+                <a href="{{ route('admin.verification.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#16A34A] transition inline-flex items-center gap-1 shrink-0">
+                    <span>Lihat antrean</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
             </div>
-            <div class="overflow-auto flex-1">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#263B36] text-[#E9E5DA] font-mono-tech text-[10px] uppercase sticky top-0">
+            <div class="flex-1">
+                <table class="w-full text-left block sm:table">
+                    <thead class="hidden sm:table-header-group bg-[#F7F7F7] text-[#4A4A4A] text-[12px] font-medium border-b border-slate-100">
                         <tr>
-                            <th class="px-3 py-1.5">Kode Tiket</th>
-                            <th class="px-3 py-1.5">Deskripsi & Lokasi</th>
-                            <th class="px-3 py-1.5">Skor AI</th>
-                            <th class="px-3 py-1.5">Status</th>
+                            <th class="px-5 py-3 font-medium">Kode Tiket</th>
+                            <th class="px-4 py-3 font-medium">Deskripsi & Lokasi</th>
+                            <th class="px-4 py-3 font-medium">Skor AI</th>
+                            <th class="px-5 py-3 font-medium text-right">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#263B36]/10">
+                    <tbody class="block sm:table-row-group divide-y divide-slate-100 text-[13px] leading-5">
                         @forelse($recentReports as $report)
-                        <tr class="hover:bg-[#E9E5DA]/60">
-                            <td class="px-3 py-1.5 font-mono-tech font-semibold text-[#263B36] whitespace-nowrap">{{ $report->ticket_code }}</td>
-                            <td class="px-3 py-1.5">
-                                <p class="font-semibold text-[#353A37] line-clamp-1 leading-tight">{{ $report->description }}</p>
-                                <p class="text-[10px] text-[#353A37]/70">{{ $report->district->name ?? '-' }} • {{ $report->category->category_name ?? '-' }}</p>
+                        <tr class="block sm:table-row p-4 sm:p-0 space-y-2 sm:space-y-0 hover:bg-slate-50/80 transition-colors">
+                            <td class="block sm:table-cell sm:px-5 sm:py-3.5 font-mono-tech font-medium text-[#101010] whitespace-nowrap">
+                                <a href="{{ route('admin.verification.show', $report->id) }}" class="hover:text-[#16A34A] transition">{{ $report->ticket_code }}</a>
                             </td>
-                            <td class="px-3 py-1.5 font-mono-tech whitespace-nowrap">
-                                <span class="px-1.5 py-0.5 rounded bg-[#A7B5A0]/30 text-[#263B36] font-medium text-[10px]">
-                                    {{ $report->ai_confidence }}%
+                            <td class="block sm:table-cell sm:px-4 sm:py-3.5">
+                                <p class="font-medium text-[#101010] line-clamp-1">{{ $report->description }}</p>
+                                <p class="text-[12px] text-slate-500 mt-0.5">{{ $report->district->name ?? '-' }} / {{ $report->category->category_name ?? '-' }}</p>
+                            </td>
+                            <td class="inline-block sm:table-cell sm:px-4 sm:py-3.5 font-mono-tech whitespace-nowrap mr-2 sm:mr-0">
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium text-[12px]">
+                                    AI {{ $report->ai_confidence }}%
                                 </span>
                             </td>
-                            <td class="px-3 py-1.5 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded font-mono-tech font-semibold uppercase text-[10px]
-                                    {{ $report->status === 'resolved' ? 'bg-[#A7B5A0]/40 text-[#263B36]' : ($report->status === 'in_progress' ? 'bg-[#263B36] text-white' : 'bg-[#C76B45]/20 text-[#C76B45]') }}">
-                                    {{ $report->status }}
+                            <td class="inline-block sm:table-cell sm:px-5 sm:py-3.5 sm:text-right whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-full font-medium text-[12px]
+                                    {{ $report->status === 'resolved' ? 'bg-emerald-50 text-[#15803D]' : ($report->status === 'in_progress' ? 'bg-[#0F172A] text-white' : ($report->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')) }}">
+                                    {{ ucfirst(str_replace('_', ' ', $report->status)) }}
                                 </span>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="px-3 py-4 text-center text-[#353A37]/60">Belum ada data laporan masuk.</td>
+                            <td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada data laporan masuk.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -167,39 +178,49 @@
             </div>
         </div>
 
-        <div class="lg:col-span-5 bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 overflow-hidden flex flex-col min-h-0">
-            <div class="px-3.5 py-1.5 border-b border-[#263B36]/15 flex items-center justify-between gap-2 shrink-0">
-                <h3 class="font-bold text-[#263B36] text-xs uppercase tracking-wider">Surat Perintah Kerja (SPK) Aktif</h3>
-                <span class="text-[10px] font-mono-tech text-[#353A37]/70 shrink-0">PENUGASAN LAPANGAN</span>
+        <div class="lg:col-span-5 rovix-card overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Surat Perintah Kerja (SPK) Aktif</h3>
+                    <p class="text-[12px] text-slate-500 mt-0.5">Penugasan lapangan berjalan</p>
+                </div>
+                <a href="{{ route('admin.work-orders.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#16A34A] transition inline-flex items-center gap-1 shrink-0">
+                    <span>Kelola SPK</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
             </div>
-            <div class="overflow-auto flex-1">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-[#263B36] text-[#E9E5DA] font-mono-tech text-[10px] uppercase sticky top-0">
+            <div class="flex-1">
+                <table class="w-full text-left block sm:table">
+                    <thead class="hidden sm:table-header-group bg-[#F7F7F7] text-[#4A4A4A] text-[12px] font-medium border-b border-slate-100">
                         <tr>
-                            <th class="px-3 py-1.5">Nomor SPK</th>
-                            <th class="px-3 py-1.5">Petugas Pelaksana</th>
-                            <th class="px-3 py-1.5">Target SLA</th>
-                            <th class="px-3 py-1.5">Status</th>
+                            <th class="px-5 py-3 font-medium">Nomor SPK</th>
+                            <th class="px-4 py-3 font-medium">Petugas</th>
+                            <th class="px-4 py-3 font-medium">SLA</th>
+                            <th class="px-5 py-3 font-medium text-right">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#263B36]/10">
+                    <tbody class="block sm:table-row-group divide-y divide-slate-100 text-[13px] leading-5">
                         @forelse($activeWorkOrders as $wo)
-                        <tr class="hover:bg-[#E9E5DA]/60">
-                            <td class="px-3 py-1.5 font-mono-tech font-semibold text-[#263B36] whitespace-nowrap">{{ $wo->spk_number }}</td>
-                            <td class="px-3 py-1.5">
-                                <p class="font-semibold text-[#353A37] leading-tight">{{ $wo->officer->name ?? '-' }}</p>
-                                <p class="text-[10px] font-mono-tech text-[#353A37]/70">{{ $wo->officer->phone_number ?? '-' }}</p>
+                        <tr class="block sm:table-row p-4 sm:p-0 space-y-2 sm:space-y-0 hover:bg-slate-50/80 transition-colors">
+                            <td class="block sm:table-cell sm:px-5 sm:py-3.5 font-mono-tech font-medium text-[#101010] whitespace-nowrap">
+                                <a href="{{ route('admin.work-orders.show', $wo) }}" class="hover:text-[#16A34A] transition">{{ $wo->spk_number }}</a>
                             </td>
-                            <td class="px-3 py-1.5 font-mono-tech text-[#353A37] whitespace-nowrap">{{ $wo->target_sla?->format('d/m/Y') }}</td>
-                            <td class="px-3 py-1.5 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded font-mono-tech font-semibold uppercase text-[10px] bg-[#A7B5A0]/40 text-[#263B36]">
-                                    {{ $wo->work_status }}
+                            <td class="block sm:table-cell sm:px-4 sm:py-3.5">
+                                <p class="font-medium text-[#101010]">{{ $wo->officer->name ?? '-' }}</p>
+                                <p class="text-[12px] font-mono-tech text-slate-500">{{ $wo->officer->phone_number ?? '-' }}</p>
+                            </td>
+                            <td class="inline-block sm:table-cell sm:px-4 sm:py-3.5 font-mono-tech text-[12px] text-slate-600 whitespace-nowrap mr-2 sm:mr-0">
+                                <span class="sm:hidden text-slate-400">SLA </span>{{ $wo->target_sla?->format('d/m/Y') }}
+                            </td>
+                            <td class="inline-block sm:table-cell sm:px-5 sm:py-3.5 sm:text-right whitespace-nowrap">
+                                <span class="px-2.5 py-0.5 rounded-full font-medium text-[12px] {{ $wo->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : 'bg-slate-100 text-slate-700' }}">
+                                    {{ ucfirst(str_replace('_', ' ', $wo->work_status)) }}
                                 </span>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="px-3 py-4 text-center text-[#353A37]/60">Belum ada SPK diterbitkan.</td>
+                            <td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada SPK diterbitkan.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -226,7 +247,6 @@
             }
         });
 
-        // Pastikan ukuran peta selalu menyesuaikan kontainer fleksibel saat zoom/resize
         setTimeout(() => map.invalidateSize(), 150);
         if (window.ResizeObserver) {
             new ResizeObserver(() => map.invalidateSize()).observe(mapEl);

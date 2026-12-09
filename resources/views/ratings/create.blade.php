@@ -5,56 +5,64 @@
 @section('subheader', 'Berikan penilaian skala 1–5 atas hasil pengerjaan perbaikan jalan pada tiket laporan Anda')
 
 @section('content')
-<div class="w-full max-w-2xl bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-5 sm:p-6">
-    <div class="pb-3 mb-4 border-b border-[#263B36]/15">
-        <span class="px-2.5 py-0.5 rounded bg-[#263B36] text-[#E9E5DA] font-mono-tech font-bold text-xs">
-            {{ $report->ticket_code }}
-        </span>
-        <h3 class="text-sm font-bold text-[#263B36] mt-2">{{ $report->description }}</h3>
-        <p class="text-xs text-[#353A37]/75 mt-0.5">
-            Wilayah: {{ $report->district->name ?? '-' }} • Kategori: {{ $report->category->category_name ?? '-' }}
-        </p>
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-5 rovix-card p-6 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-mono-tech font-medium text-[12px]">
+                {{ $report->ticket_code }}
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-[#15803D] font-medium text-[12px]">
+                Resolved
+            </span>
+        </div>
+        <h3 class="text-[15px] font-medium text-[#101010] leading-[22px] tracking-[-0.01em]">{{ $report->description }}</h3>
+        <div class="pt-3 border-t border-slate-100 space-y-1.5 text-[13px] text-slate-600">
+            <p><span class="text-slate-400">Wilayah:</span> <span class="font-medium text-[#101010]">{{ $report->district->name ?? '-' }}</span></p>
+            <p><span class="text-slate-400">Kategori:</span> <span class="font-medium text-[#101010]">{{ $report->category->category_name ?? '-' }}</span></p>
+        </div>
     </div>
 
-    <form action="{{ route('ratings.store') }}" method="POST" class="space-y-4 text-xs">
-        @csrf
-        <input type="hidden" name="report_id" value="{{ $report->id }}">
+    <div class="lg:col-span-7 rovix-card p-6 sm:p-7">
+        <form action="{{ route('ratings.store') }}" method="POST" class="space-y-4 text-[13px] leading-5">
+            @csrf
+            <input type="hidden" name="report_id" value="{{ $report->id }}">
 
-        <div>
-            <label class="block font-semibold text-[#263B36] mb-1.5">Skor Kepuasan Perbaikan (Skala 1 – 5)</label>
-            <select name="score" required class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-[#353A37] focus:border-[#C76B45] outline-none">
-                <option value="">-- Pilih Nilai Rating --</option>
-                <option value="5" {{ old('score') == '5' ? 'selected' : '' }}>5 / 5 — Sangat Puas (Perbaikan Rapi & Cepat)</option>
-                <option value="4" {{ old('score') == '4' ? 'selected' : '' }}>4 / 5 — Puas (Perbaikan Baik)</option>
-                <option value="3" {{ old('score') == '3' ? 'selected' : '' }}>3 / 5 — Cukup</option>
-                <option value="2" {{ old('score') == '2' ? 'selected' : '' }}>2 / 5 — Kurang Puas</option>
-                <option value="1" {{ old('score') == '1' ? 'selected' : '' }}>1 / 5 — Buruk</option>
-            </select>
-            @error('score')
-                <p class="text-[#C76B45] text-[11px] mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label class="block font-medium text-[#101010] mb-1.5">Skor Kepuasan Perbaikan (Skala 1 – 5)</label>
+                <select name="score" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                    <option value="">-- Pilih Nilai Rating --</option>
+                    <option value="5" {{ old('score') == '5' ? 'selected' : '' }}>5 / 5 — Sangat Puas (Perbaikan Rapi & Cepat)</option>
+                    <option value="4" {{ old('score') == '4' ? 'selected' : '' }}>4 / 5 — Puas (Perbaikan Baik)</option>
+                    <option value="3" {{ old('score') == '3' ? 'selected' : '' }}>3 / 5 — Cukup</option>
+                    <option value="2" {{ old('score') == '2' ? 'selected' : '' }}>2 / 5 — Kurang Puas</option>
+                    <option value="1" {{ old('score') == '1' ? 'selected' : '' }}>1 / 5 — Buruk</option>
+                </select>
+                @error('score')
+                    <p class="text-red-600 text-[12px] mt-1 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div>
-            <label class="block font-semibold text-[#263B36] mb-1.5">Ulasan / Masukan Warga</label>
-            <textarea name="review_text" rows="4"
-                class="w-full px-3 py-2 rounded border border-[#263B36]/25 bg-white text-[#353A37] focus:border-[#C76B45] outline-none"
-                placeholder="Tuliskan ulasan Anda mengenai kualitas hasil perbaikan jalan di lokasi tersebut...">{{ old('review_text') }}</textarea>
-            @error('review_text')
-                <p class="text-[#C76B45] text-[11px] mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label class="block font-medium text-[#101010] mb-1.5">Ulasan / Masukan Warga</label>
+                <textarea name="review_text" rows="5"
+                    class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white text-[#101010] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition"
+                    placeholder="Tuliskan ulasan Anda mengenai kualitas hasil perbaikan jalan di lokasi tersebut...">{{ old('review_text') }}</textarea>
+                @error('review_text')
+                    <p class="text-red-600 text-[12px] mt-1 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#263B36]/10">
-            <a href="{{ route('warga.ratings.index') }}"
-                class="px-3.5 py-2 rounded bg-[#E9E5DA] hover:bg-[#A7B5A0]/40 text-[#263B36] border border-[#263B36]/15 font-semibold">
-                Batal
-            </a>
-            <button type="submit"
-                class="px-4 py-2 rounded bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold transition">
-                Kirim Penilaian
-            </button>
-        </div>
-    </form>
+            <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+                <a href="{{ route('warga.ratings.index') }}"
+                    class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 text-[12px] font-medium transition">
+                    Batal
+                </a>
+                <button type="submit"
+                    class="px-5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition shadow-sm">
+                    Kirim Penilaian
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection

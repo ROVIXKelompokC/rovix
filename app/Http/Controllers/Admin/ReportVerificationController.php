@@ -220,6 +220,10 @@ class ReportVerificationController extends Controller
 
         $report = Report::findOrFail($id);
 
+        if ($report->status === 'verified') {
+            return back()->with('error', "Tiket {$report->ticket_code} sudah berstatus Terverifikasi (VERIFIED).");
+        }
+
         if (in_array($report->status, ['in_progress', 'resolved'], true)) {
             return back()->with('error', "Tiket {$report->ticket_code} sudah dalam tahap pengerjaan/selesai dan tidak dapat diverifikasi ulang.");
         }
@@ -276,8 +280,12 @@ class ReportVerificationController extends Controller
 
         $report = Report::findOrFail($id);
 
-        if ($report->status === 'resolved') {
-            return back()->with('error', "Tiket {$report->ticket_code} yang sudah selesai diperbaiki (RESOLVED) tidak dapat ditolak.");
+        if ($report->status === 'rejected') {
+            return back()->with('error', "Tiket {$report->ticket_code} sudah berstatus Ditolak (REJECTED).");
+        }
+
+        if (in_array($report->status, ['in_progress', 'resolved'], true)) {
+            return back()->with('error', "Tiket {$report->ticket_code} sudah dalam tahap pengerjaan/selesai dan tidak dapat ditolak.");
         }
 
         $previousStatus = $report->status;

@@ -263,7 +263,14 @@ class Sprint1IntegrationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.ratings.index'))
             ->assertOk()
-            ->assertSee('Jalan di dekat Stasiun Tebet sudah kembali mulus.');
+            ->assertSee('Jalan di dekat Stasiun Tebet sudah kembali mulus.')
+            ->assertDontSee('Hapus Ulasan');
+
+        // Admin hanya bisa melihat ulasan (read-only), tidak diizinkan menghapus ulasan warga
+        $rating = Rating::where('report_id', $createdReport->id)->firstOrFail();
+        $this->actingAs($admin)
+            ->delete(route('ratings.destroy', $rating->id))
+            ->assertForbidden();
 
         // Pastikan halaman detail laporan warga yang sudah dinilai (memiliki rating) tampil tanpa error
         $this->actingAs($warga)
