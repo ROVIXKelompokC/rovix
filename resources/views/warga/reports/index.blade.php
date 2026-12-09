@@ -20,7 +20,7 @@
 
         <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-baseline justify-between gap-2">
             <p class="text-[13px] font-medium text-slate-600">Diproses</p>
-            <p class="text-[22px] font-semibold font-mono-tech text-[#101010]">{{ $stats['in_progress'] }}</p>
+            <p class="text-[22px] font-semibold font-mono-tech text-[#1D4ED8]">{{ $stats['in_progress'] }}</p>
         </div>
 
         <div class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-baseline justify-between gap-2">
@@ -41,8 +41,8 @@
                 </div>
 
                 <a href="{{ route('warga.reports.create') }}"
-                    class="px-4 py-2 rounded-full text-[12px] font-medium bg-[#16A34A] hover:bg-[#15803D] text-white transition inline-flex items-center gap-1.5 shadow-xs shrink-0">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    class="px-4 py-2 rounded-full text-[12px] font-medium bg-[#1E3A8A] hover:bg-[#172554] text-white transition inline-flex items-center gap-1.5 shadow-xs shrink-0">
+                    <svg class="w-3.5 h-3.5 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     <span>Buat Laporan Baru</span>
                 </a>
             </div>
@@ -55,11 +55,11 @@
                     </button>
                     <input type="text" name="search" value="{{ request('search') }}"
                         placeholder="Cari kode tiket atau deskripsi... (Enter)"
-                        class="w-full pl-10 pr-4 py-2 text-[13px] leading-5 bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:outline-none focus:border-[#0F172A] text-[#101010] transition">
+                        class="w-full pl-10 pr-4 py-2 text-[13px] leading-5 bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:outline-none focus:border-[#1E3A8A] text-[#101010] transition">
                 </div>
 
                 <select name="status" data-rovix-select onchange="this.form.submit()"
-                    class="px-4 py-2 text-[13px] leading-5 bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:outline-none focus:border-[#0F172A] text-slate-700 transition">
+                    class="px-4 py-2 text-[13px] leading-5 bg-slate-50 border border-slate-200 rounded-full focus:bg-white focus:outline-none focus:border-[#1E3A8A] text-slate-700 transition">
                     <option value="all" {{ request('status') == 'all' || !request('status') ? 'selected' : '' }}>Semua Status</option>
                     <option value="submitted" {{ request('status') == 'submitted' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                     <option value="verified" {{ request('status') == 'verified' ? 'selected' : '' }}>Terverifikasi</option>
@@ -80,11 +80,11 @@
             @forelse($reports as $report)
             @php
                 $statusBadge = match($report->status) {
-                    'resolved' => ['Selesai Diperbaiki', 'bg-emerald-50 text-[#15803D]'],
-                    'in_progress' => ['Sedang Diperbaiki', 'bg-[#0F172A] text-white'],
-                    'verified' => ['Terverifikasi', 'bg-sky-50 text-sky-700'],
-                    'rejected' => ['Ditolak / Spam', 'bg-red-50 text-red-700'],
-                    default => ['Menunggu Verifikasi', 'bg-amber-50 text-amber-700'],
+                    'resolved' => ['Selesai Diperbaiki', 'bg-emerald-50 text-[#15803D] border border-emerald-200'],
+                    'in_progress' => ['Sedang Diperbaiki', 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]'],
+                    'verified' => ['Terverifikasi', 'bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE]'],
+                    'rejected' => ['Ditolak / Spam', 'bg-red-50 text-red-700 border border-red-200'],
+                    default => ['Menunggu Verifikasi', 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]'],
                 };
             @endphp
             <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
@@ -99,7 +99,7 @@
                     <div class="min-w-0 flex-1 space-y-1">
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
                             <a href="{{ route('warga.reports.show', $report->id) }}"
-                                class="font-mono-tech font-semibold text-[#101010] hover:text-[#16A34A] transition text-[13px]">
+                                class="font-mono-tech font-semibold text-[#101010] hover:text-[#1E3A8A] transition text-[13px]">
                                 {{ $report->ticket_code }}
                             </a>
                             <span class="text-slate-300">&bull;</span>
@@ -117,7 +117,7 @@
                         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-slate-500">
                             <span class="font-mono-tech">{{ $report->created_at?->format('d/m/Y H:i') }}</span>
                             <span>&bull;</span>
-                            <span class="font-mono-tech {{ $report->ai_validation ? 'text-[#15803D]' : 'text-amber-700' }}">
+                            <span class="font-mono-tech {{ $report->ai_validation ? 'text-[#1E3A8A] font-medium' : 'text-amber-700' }}">
                                 AI {{ number_format($report->ai_confidence, 1) }}%
                             </span>
                             @if($report->workOrder)

@@ -42,7 +42,7 @@
                 </div>
 
                 <a href="{{ route('admin.work-orders.create') }}"
-                    class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition inline-flex items-center justify-center gap-1.5 shrink-0">
+                    class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition inline-flex items-center justify-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     <span>Terbitkan SPK Baru</span>
                 </a>
@@ -110,7 +110,7 @@
                             </td>
                             <td class="inline-block md:table-cell md:px-5 md:py-4 whitespace-nowrap">
                                 <span class="px-2.5 py-1 text-[12px] font-medium rounded-full
-                                    {{ $wo->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : ($wo->work_status === 'in_progress' ? 'bg-[#0F172A] text-white' : 'bg-amber-50 text-amber-700') }}">
+                                    {{ $wo->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : ($wo->work_status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : 'bg-amber-50 text-amber-700') }}">
                                     {{ ucfirst(str_replace('_', ' ', $wo->work_status)) }}
                                 </span>
                             </td>

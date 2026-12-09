@@ -21,7 +21,7 @@
                 <p class="text-[13px] font-medium text-slate-600 truncate">Sedang Dikerjakan</p>
                 <p class="text-[12px] text-slate-500 mt-0.5 truncate">Perlu foto bukti selesai</p>
             </div>
-            <p class="text-[24px] font-semibold font-mono-tech text-[#101010] shrink-0">{{ $stats['in_progress'] }}</p>
+            <p class="text-[24px] font-semibold font-mono-tech text-[#1D4ED8] shrink-0">{{ $stats['in_progress'] }}</p>
         </div>
 
         <a href="{{ route('petugas.history') }}" class="rovix-card rovix-card-hover p-4 sm:p-5 flex items-center justify-between gap-3 group">
@@ -46,7 +46,7 @@
                     Update Bukti Fisik
                 </a>
                 <a href="{{ route('petugas.history') }}"
-                    class="px-3.5 py-1.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium transition inline-flex items-center gap-1">
+                    class="px-3.5 py-1.5 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition inline-flex items-center gap-1">
                     <span>Riwayat Selesai</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
@@ -61,9 +61,9 @@
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                     <input type="text" id="spk-search" placeholder="Cari no. SPK, kode tiket, atau deskripsi..."
-                        class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 focus:bg-white text-[#101010] text-[13px] focus:border-[#0F172A] outline-none transition">
+                        class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 focus:bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] outline-none transition">
                 </div>
-                <select id="spk-status" class="px-4 py-2 rounded-full border border-slate-200 text-[#101010] text-[13px] bg-slate-50 focus:bg-white w-full sm:w-auto focus:border-[#0F172A] outline-none transition">
+                <select id="spk-status" class="px-4 py-2 rounded-full border border-slate-200 text-[#101010] text-[13px] bg-slate-50 focus:bg-white w-full sm:w-auto focus:border-[#1E3A8A] outline-none transition">
                     <option value="">Semua Status</option>
                     <option value="assigned">Assigned</option>
                     <option value="in_progress">In Progress</option>
@@ -86,7 +86,7 @@
                                         <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 text-[11px] font-medium">Terlambat</span>
                                     @endif
                                     <span class="px-2.5 py-0.5 text-[12px] font-medium rounded-full
-                                        {{ $wo->work_status === 'in_progress' ? 'bg-[#0F172A] text-white' : 'bg-amber-50 text-amber-700' }}">
+                                        {{ $wo->work_status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                                         {{ ucfirst(str_replace('_', ' ', $wo->work_status)) }}
                                     </span>
                                 </div>
@@ -113,12 +113,12 @@
                                 <a target="_blank" rel="noopener"
                                     href="https://www.google.com/maps/dir/?api=1&destination={{ $wo->report->latitude }},{{ $wo->report->longitude }}"
                                     class="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium transition text-center flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <svg class="w-3.5 h-3.5 text-[#1E3A8A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                     <span>Navigasi Google Maps</span>
                                 </a>
                             @endif
                             <a href="{{ route('petugas.work-orders.show', $wo) }}"
-                                class="px-4 py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded-full text-[12px] font-medium transition text-center flex-1 sm:flex-none">
+                                class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-full text-[12px] font-medium transition text-center flex-1 sm:flex-none">
                                 Detail SPK
                             </a>
                         </div>
@@ -126,7 +126,7 @@
                 @empty
                     <div class="md:col-span-2 text-center py-10 px-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-500 text-[13px]">
                         Tidak ada tugas SPK aktif saat ini. Cek
-                        <a href="{{ route('petugas.history') }}" class="text-[#16A34A] font-medium hover:underline">Riwayat Pengerjaan</a>
+                        <a href="{{ route('petugas.history') }}" class="text-[#1E3A8A] font-medium hover:underline">Riwayat Pengerjaan</a>
                         untuk melihat SPK yang telah selesai.
                     </div>
                 @endforelse

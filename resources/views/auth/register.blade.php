@@ -11,10 +11,10 @@
     <!-- Kolom Kanan: Form Buat Akun Warga -->
     <div class="lg:col-span-6 flex flex-col justify-between px-6 py-8 sm:px-12">
         <div class="flex items-center justify-end gap-2.5">
-            <x-rovix-logo class="w-8 h-8 shadow-xs" />
+            <x-rovix-logo class="w-10 h-10" />
             <div class="leading-tight">
-                <span class="font-semibold text-sm tracking-tight text-[#101010] block">ROVIX</span>
-                <span class="text-[11px] text-slate-400 block">Road Vigilance</span>
+                <span class="font-bold text-base tracking-tight text-[#0F172A] block">ROVIX</span>
+                <span class="text-xs text-slate-500 block">Road Vigilance</span>
             </div>
         </div>
 
@@ -45,7 +45,7 @@
                             </svg>
                         </span>
                         <input id="regName" type="text" name="name" value="{{ old('name') }}" required autocomplete="name"
-                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="Masukkan nama lengkap">
                     </div>
                     <p id="regNameHint" class="hidden text-[11px] text-red-600 mt-1 ml-2"></p>
@@ -60,7 +60,7 @@
                             </svg>
                         </span>
                         <input id="regEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
-                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="nama@email.com">
                     </div>
                     <p id="regEmailHint" class="hidden text-[11px] text-red-600 mt-1 ml-2"></p>
@@ -75,7 +75,7 @@
                             </svg>
                         </span>
                         <input id="regPhone" type="tel" inputmode="numeric" name="phone_number" value="{{ old('phone_number') }}" required autocomplete="tel"
-                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm font-mono-tech text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-5 py-2.5 rounded-full border border-slate-300 bg-white text-sm font-mono-tech text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="0812xxxxxxxx">
                     </div>
                     <p id="regPhoneHint" class="hidden text-[11px] text-red-600 mt-1 ml-2"></p>
@@ -90,7 +90,7 @@
                             </svg>
                         </span>
                         <input id="regPassword" type="password" name="password" required autocomplete="new-password"
-                            class="w-full pl-11 pr-12 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-12 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="Minimal 6 karakter">
                         <button type="button" onclick="toggleRegPassword('regPassword', this)"
                             aria-label="Tampilkan atau sembunyikan kata sandi"
@@ -113,7 +113,7 @@
                             </svg>
                         </span>
                         <input id="regPasswordConfirm" type="password" name="password_confirmation" required autocomplete="new-password"
-                            class="w-full pl-11 pr-12 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-12 py-2.5 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="Ulangi kata sandi">
                         <button type="button" onclick="toggleRegPassword('regPasswordConfirm', this)"
                             aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi"
@@ -129,7 +129,7 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                        class="w-full py-3.5 px-6 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-semibold transition shadow-sm">
+                        class="w-full py-3.5 px-6 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-sm font-semibold transition shadow-sm">
                         Daftarkan Akun
                     </button>
                 </div>
@@ -138,7 +138,7 @@
 
         <p class="text-center text-xs text-slate-500 pt-2">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="font-semibold text-[#0F172A] hover:text-[#16A34A] hover:underline transition">Masuk sekarang</a>
+            <a href="{{ route('login') }}" class="font-semibold text-[#1E3A8A] hover:text-[#D97706] hover:underline transition">Masuk sekarang</a>
         </p>
     </div>
     </div>
@@ -150,7 +150,7 @@
         if (!input) return;
         const isHidden = input.type === 'password';
         input.type = isHidden ? 'text' : 'password';
-        btn.classList.toggle('text-slate-900', isHidden);
+        btn.classList.toggle('text-[#1E3A8A]', isHidden);
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -165,7 +165,7 @@
 
         function setFieldState(field, errorMsg) {
             if (!field.el || !field.hint) return true;
-            field.el.classList.remove('border-slate-300', 'border-red-400', 'border-emerald-500', 'focus:border-slate-900', 'focus:ring-slate-900');
+            field.el.classList.remove('border-slate-300', 'border-red-400', 'border-[#1E3A8A]', 'focus:border-[#1E3A8A]', 'focus:ring-[#1E3A8A]');
 
             if (errorMsg) {
                 field.el.classList.add('border-red-400');
@@ -174,7 +174,7 @@
                 return false;
             }
 
-            field.el.classList.add(field.el.value.trim() ? 'border-emerald-500' : 'border-slate-300', 'focus:border-slate-900', 'focus:ring-slate-900');
+            field.el.classList.add(field.el.value.trim() ? 'border-[#1E3A8A]' : 'border-slate-300', 'focus:border-[#1E3A8A]', 'focus:ring-[#1E3A8A]');
             field.hint.textContent = '';
             field.hint.classList.add('hidden');
             return true;

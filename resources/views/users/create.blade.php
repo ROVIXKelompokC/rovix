@@ -33,14 +33,14 @@
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Nama Lengkap Pengguna</label>
                     <input type="text" name="name" value="{{ old('name') }}" required
                         placeholder="Nama lengkap sesuai identitas"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
 
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Alamat Email</label>
                     <input type="email" name="email" value="{{ old('email') }}" required
                         placeholder="nama@rovix.id"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
             </div>
 
@@ -49,12 +49,12 @@
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Nomor Telepon / WhatsApp</label>
                     <input type="text" name="phone_number" value="{{ old('phone_number') }}" required
                         placeholder="0812xxxxxxxx"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
 
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Role Pengguna</label>
-                    <select name="role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                    <select name="role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                         <option value="petugas" {{ old('role') === 'petugas' ? 'selected' : '' }}>Petugas Lapangan (Pelaksana SPK)</option>
                         <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin Dinas PU (Pengelola Utama)</option>
                         <option value="warga" {{ old('role') === 'warga' ? 'selected' : '' }}>Warga Pelapor (Akses Publik)</option>
@@ -64,7 +64,7 @@
 
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
                 <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Penugasan Wilayah Kecamatan</label>
-                <select name="district_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#16A34A] outline-none">
+                <select name="district_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] outline-none">
                     <option value="">-- Lintas Wilayah / Tanpa Spesifikasi Kecamatan --</option>
                     @foreach($districts as $d)
                         <option value="{{ $d->id }}" {{ (string) old('district_id') === (string) $d->id ? 'selected' : '' }}>
@@ -79,14 +79,14 @@
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Kata Sandi</label>
                     <input type="password" name="password" required
                         placeholder="Minimal 6 karakter"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
 
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Konfirmasi Kata Sandi</label>
                     <input type="password" name="password_confirmation" required
                         placeholder="Ulangi kata sandi"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
             </div>
 
@@ -94,7 +94,7 @@
                 <a href="{{ route('admin.users.index') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium text-center transition">
                     Batal
                 </a>
-                <button type="submit" class="px-5 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition text-center">
+                <button type="submit" class="px-5 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition text-center">
                     Simpan Akun Pengguna
                 </button>
             </div>

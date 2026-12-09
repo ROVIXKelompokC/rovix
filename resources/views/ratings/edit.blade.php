@@ -29,7 +29,7 @@
 
             <div>
                 <label class="block font-medium text-[#101010] mb-1.5">Skor Kepuasan Perbaikan (Skala 1 – 5)</label>
-                <select name="score" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                <select name="score" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     <option value="">-- Pilih Nilai Rating --</option>
                     <option value="5" {{ old('score', $rating->score) == '5' ? 'selected' : '' }}>5 / 5 — Sangat Puas (Perbaikan Rapi & Cepat)</option>
                     <option value="4" {{ old('score', $rating->score) == '4' ? 'selected' : '' }}>4 / 5 — Puas (Perbaikan Baik)</option>
@@ -45,7 +45,7 @@
             <div>
                 <label class="block font-medium text-[#101010] mb-1.5">Ulasan / Masukan Warga</label>
                 <textarea name="review_text" rows="5"
-                    class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white text-[#101010] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition"
+                    class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white text-[#101010] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition"
                     placeholder="Tuliskan ulasan Anda mengenai kualitas hasil perbaikan jalan di lokasi tersebut...">{{ old('review_text', $rating->review_text) }}</textarea>
                 @error('review_text')
                     <p class="text-red-600 text-[12px] mt-1 font-medium">{{ $message }}</p>
@@ -58,7 +58,7 @@
                     Batal
                 </a>
                 <button type="submit"
-                    class="px-5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition shadow-sm">
+                    class="px-5 py-2 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition shadow-sm">
                     Simpan Perubahan
                 </button>
             </div>

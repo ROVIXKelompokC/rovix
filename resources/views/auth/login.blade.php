@@ -11,10 +11,10 @@
     <!-- Kolom Kanan: Form Login Minimalis -->
     <div class="lg:col-span-6 flex flex-col justify-between px-6 py-8 sm:px-12">
         <div class="flex items-center justify-end gap-2.5">
-            <x-rovix-logo class="w-8 h-8 shadow-xs" />
+            <x-rovix-logo class="w-10 h-10" />
             <div class="leading-tight">
-                <span class="font-semibold text-sm tracking-tight text-[#101010] block">ROVIX</span>
-                <span class="text-[11px] text-slate-400 block">Road Vigilance</span>
+                <span class="font-bold text-base tracking-tight text-[#0F172A] block">ROVIX</span>
+                <span class="text-xs text-slate-500 block">Road Vigilance</span>
             </div>
         </div>
 
@@ -33,7 +33,7 @@
             @endif
 
             @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+                <div class="mb-4 px-4 py-3 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs font-medium">
                     {{ session('success') }}
                 </div>
             @endif
@@ -49,7 +49,7 @@
                             </svg>
                         </span>
                         <input id="loginEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
-                            class="w-full pl-11 pr-5 py-3 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-5 py-3 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="Masukkan email Anda">
                     </div>
                     <p id="loginEmailHint" class="hidden text-[11px] text-red-600 mt-1 ml-2"></p>
@@ -64,7 +64,7 @@
                             </svg>
                         </span>
                         <input id="loginPassword" type="password" name="password" required autocomplete="current-password"
-                            class="w-full pl-11 pr-12 py-3 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition"
+                            class="w-full pl-11 pr-12 py-3 rounded-full border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E3A8A] focus:ring-1 focus:ring-[#1E3A8A] outline-none transition"
                             placeholder="Masukkan kata sandi">
                         <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
                             aria-label="Tampilkan atau sembunyikan kata sandi"
@@ -80,7 +80,7 @@
 
                 <div class="flex items-center justify-between px-1 text-xs text-slate-600">
                     <label class="inline-flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="remember" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                        <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#1E3A8A] focus:ring-[#1E3A8A]">
                         <span>Ingat saya</span>
                     </label>
                     <span class="font-mono-tech text-[11px] text-slate-400">Dinas PU</span>
@@ -88,7 +88,7 @@
 
                 <div class="pt-2">
                     <button type="submit"
-                        class="w-full py-3.5 px-6 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-semibold transition shadow-sm">
+                        class="w-full py-3.5 px-6 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-sm font-semibold transition shadow-sm">
                         Masuk
                     </button>
                 </div>
@@ -97,7 +97,7 @@
 
         <p class="text-center text-xs text-slate-500">
             Belum punya akun warga?
-            <a href="{{ route('register') }}" class="font-semibold text-[#0F172A] hover:text-[#16A34A] hover:underline transition">Daftar sekarang</a>
+            <a href="{{ route('register') }}" class="font-semibold text-[#1E3A8A] hover:text-[#D97706] hover:underline transition">Daftar sekarang</a>
         </p>
     </div>
     </div>
@@ -109,7 +109,7 @@
         if (!input) return;
         const isHidden = input.type === 'password';
         input.type = isHidden ? 'text' : 'password';
-        btn.classList.toggle('text-slate-900', isHidden);
+        btn.classList.toggle('text-[#1E3A8A]', isHidden);
     }
 
     document.addEventListener('DOMContentLoaded', function () {

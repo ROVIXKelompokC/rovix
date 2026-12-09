@@ -38,7 +38,7 @@
                 </div>
 
                 <a href="{{ route('admin.users.create') }}"
-                    class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition shrink-0 inline-flex items-center gap-1.5">
+                    class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition shrink-0 inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     <span>Tambah Pengguna</span>
                 </a>
@@ -92,7 +92,7 @@
                     @forelse($users as $u)
                     @php
                         $roleBadge = match($u->role) {
-                            'admin' => ['Admin Dinas', 'bg-[#0F172A] text-white'],
+                            'admin' => ['Admin Dinas', 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]'],
                             'petugas' => ['Petugas PU', 'bg-amber-50 text-amber-800'],
                             default => ['Warga', 'bg-emerald-50 text-[#15803D]'],
                         };
@@ -100,7 +100,7 @@
                     <tr class="block md:table-row p-4 md:p-0 space-y-2.5 md:space-y-0 hover:bg-slate-50/70 transition-colors">
                         <td class="block md:table-cell md:px-5 md:py-4">
                             <div class="flex flex-wrap items-center gap-2">
-                                <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-[#101010] hover:text-[#16A34A] transition">
+                                <a href="{{ route('admin.users.show', $u) }}" class="font-medium text-[#101010] hover:text-[#1E3A8A] transition">
                                     {{ $u->name }}
                                 </a>
                                 <span class="px-2 py-0.5 rounded-full font-medium text-[11px] {{ $roleBadge[1] }}">

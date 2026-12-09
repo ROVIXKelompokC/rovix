@@ -1,19 +1,19 @@
 @php
     $authSlides = [
         [
-            'src' => asset('images/auth-slide-1.png'),
+            'src' => asset('images/auth-slide-1.png') . '?v=2',
             'alt' => 'Ilustrasi petugas PU memantau laporan jalan ROVIX',
-            'caption' => 'Laporkan dan pantau perbaikan jalan lebih mudah dengan<br><strong class="font-semibold text-[#101010]">ROVIX</strong>',
+            'caption' => 'Laporkan dan pantau perbaikan jalan lebih mudah dengan<br><strong class="font-semibold text-[#1E3A8A]">ROVIX</strong>',
         ],
         [
-            'src' => asset('images/auth-slide-2.png'),
+            'src' => asset('images/auth-slide-2.png') . '?v=2',
             'alt' => 'Ilustrasi petugas PU melakukan inspeksi lapangan ROVIX',
-            'caption' => 'Inspeksi titik lokasi jalan rusak lebih akurat bersama<br><strong class="font-semibold text-[#101010]">ROVIX</strong>',
+            'caption' => 'Inspeksi titik lokasi jalan rusak lebih akurat bersama<br><strong class="font-semibold text-[#1E3A8A]">ROVIX</strong>',
         ],
         [
-            'src' => asset('images/auth-slide-3.png'),
+            'src' => asset('images/auth-slide-3.png') . '?v=2',
             'alt' => 'Ilustrasi petugas PU menyelesaikan perbaikan jalan ROVIX',
-            'caption' => 'Tindak lanjut perbaikan jalan transparan hingga tuntas di<br><strong class="font-semibold text-[#101010]">ROVIX</strong>',
+            'caption' => 'Tindak lanjut perbaikan jalan transparan hingga tuntas di<br><strong class="font-semibold text-[#1E3A8A]">ROVIX</strong>',
         ],
     ];
 @endphp
@@ -45,17 +45,17 @@
     }
     .auth-swiper-pagination .swiper-pagination-bullet-active {
         width: 24px;
-        background: #0F172A;
+        background: #1E3A8A;
     }
 </style>
 
 <div class="hidden lg:flex lg:col-span-6 bg-[#F8FAFC] border-r border-slate-100 p-8 xl:p-10 flex-col justify-between gap-4 overflow-hidden">
     <div class="w-full flex items-center justify-between text-xs">
-        <span class="inline-flex items-center gap-2 font-semibold text-[#101010]">
-            <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+        <span class="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
+            <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
             Dinas Pekerjaan Umum
         </span>
-        <span class="font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600">
+        <span class="font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] font-semibold">
             ROVIX GIS
         </span>
     </div>

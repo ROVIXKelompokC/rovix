@@ -14,13 +14,13 @@
                 <span>Riwayat Laporan</span>
             </a>
             <span class="text-slate-300">/</span>
-            <span class="font-mono-tech font-medium text-[#15803D]">{{ $report->ticket_code }}</span>
+            <span class="font-mono-tech font-medium text-[#1E3A8A]">{{ $report->ticket_code }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-[12px] font-mono-tech text-slate-500">Dibuat: {{ $report->created_at?->format('d/m/Y H:i') }} WIB</span>
             @if($report->updated_at && $report->created_at && $report->updated_at->gt($report->created_at))
-                <span class="text-[12px] font-mono-tech text-[#15803D] font-medium">• Diperbarui: {{ $report->updated_at->format('d/m/Y H:i') }} WIB</span>
+                <span class="text-[12px] font-mono-tech text-[#1E3A8A] font-medium">• Diperbarui: {{ $report->updated_at->format('d/m/Y H:i') }} WIB</span>
             @endif
             @if($report->status === 'submitted' && (int) $report->user_id === (int) auth()->id())
                 <a href="{{ route('warga.reports.edit', $report->id) }}" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 transition flex items-center gap-1.5 shadow-sm">
@@ -34,8 +34,8 @@
                     <span>Batalkan Laporan</span>
                 </button>
             @endif
-            <a href="{{ route('warga.reports.create') }}" class="px-4 py-1.5 rounded-full text-[12px] font-medium bg-[#16A34A] hover:bg-[#15803D] text-white transition flex items-center gap-1.5 shadow-sm">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <a href="{{ route('warga.reports.create') }}" class="px-4 py-1.5 rounded-full text-[12px] font-medium bg-[#1E3A8A] hover:bg-[#172554] text-white transition flex items-center gap-1.5 shadow-sm">
+                <svg class="w-3.5 h-3.5 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span>Lapor Baru</span>
             </a>
         </div>
@@ -82,7 +82,7 @@
         <div class="relative">
             <!-- Garis Penghubung Stepper -->
             <div class="hidden sm:block absolute top-4 left-0 right-0 h-1 rounded-full bg-slate-100 z-0 mx-10 overflow-hidden">
-                <div class="h-full rounded-full bg-[#16A34A] transition-all duration-500"
+                <div class="h-full rounded-full {{ $currentStep >= 4 ? 'bg-[#16A34A]' : 'bg-[#1E3A8A]' }} transition-all duration-500"
                     style="width: {{ $report->status === 'rejected' ? '0%' : (($currentStep - 1) / 3 * 100) }}%;"></div>
             </div>
 
@@ -90,7 +90,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10">
                 <div class="flex flex-col items-center text-center">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-mono-tech font-medium border-2 transition
-                        {{ $currentStep >= 1 ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-400 border-slate-200' }}">
+                        {{ $currentStep >= 1 ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]' : 'bg-white text-slate-400 border-slate-200' }}">
                         @if($currentStep > 1)
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         @else
@@ -103,7 +103,7 @@
 
                 <div class="flex flex-col items-center text-center">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-mono-tech font-medium border-2 transition
-                        {{ $currentStep >= 2 ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-400 border-slate-200' }}">
+                        {{ $currentStep >= 2 ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]' : 'bg-white text-slate-400 border-slate-200' }}">
                         @if($currentStep > 2)
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         @else
@@ -116,7 +116,7 @@
 
                 <div class="flex flex-col items-center text-center">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-mono-tech font-medium border-2 transition
-                        {{ $currentStep >= 3 ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-400 border-slate-200' }}">
+                        {{ $currentStep >= 3 ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]' : 'bg-white text-slate-400 border-slate-200' }}">
                         @if($currentStep > 3)
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         @else
@@ -170,11 +170,11 @@
                 <div class="p-5 bg-white">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <span class="text-[13px] font-medium text-[#101010] flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/></svg>
+                            <svg class="w-4 h-4 text-[#1E3A8A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/></svg>
                             <span>Analisis AI Vision ROVIX</span>
                         </span>
                         <span class="px-2.5 py-0.5 rounded-full text-[12px] font-medium
-                            {{ $report->ai_validation ? 'bg-emerald-50 text-[#15803D]' : 'bg-amber-100 text-amber-800' }}">
+                            {{ $report->ai_validation ? 'bg-[#EFF6FF] text-[#1E3A8A]' : 'bg-amber-100 text-amber-800' }}">
                             {{ $report->ai_validation ? 'Objek Valid Kerusakan Jalan' : 'Perlu Verifikasi Petugas' }}
                         </span>
                     </div>
@@ -183,10 +183,10 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-[12px] font-mono-tech">
                             <span class="text-slate-500">Tingkat Keyakinan AI:</span>
-                            <span class="font-semibold text-[#101010]">{{ number_format($report->ai_confidence, 2) }}%</span>
+                            <span class="font-semibold text-[#1E3A8A]">{{ number_format($report->ai_confidence, 2) }}%</span>
                         </div>
                         <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-500 {{ $report->ai_validation ? 'bg-[#16A34A]' : 'bg-amber-500' }}"
+                            <div class="h-full rounded-full transition-all duration-500 {{ $report->ai_validation ? 'bg-[#1E3A8A]' : 'bg-amber-500' }}"
                                 style="width: {{ min(100, max(0, $report->ai_confidence)) }}%;"></div>
                         </div>
                     </div>
@@ -251,7 +251,7 @@
                     <p class="text-[12px] text-slate-600 mt-1">Perbaikan jalan telah selesai. Berikan rating 1–5 atas hasil pengerjaan petugas.</p>
                 </div>
                 <a href="{{ route('ratings.create', $report->id) }}"
-                    class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition shrink-0 shadow-sm">
+                    class="px-4 py-2 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition shrink-0 shadow-sm">
                     Beri Rating
                 </a>
             </div>
@@ -274,11 +274,11 @@
                                 Selesai Diperbaiki
                             </span>
                         @elseif($report->status === 'in_progress')
-                            <span class="px-3 py-1 rounded-full text-[12px] font-medium bg-[#0F172A] text-white">
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]">
                                 Sedang Diperbaiki
                             </span>
                         @elseif($report->status === 'verified')
-                            <span class="px-3 py-1 rounded-full text-[12px] font-medium bg-sky-100 text-sky-800">
+                            <span class="px-3 py-1 rounded-full text-[12px] font-medium bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE]">
                                 Terverifikasi
                             </span>
                         @elseif($report->status === 'rejected')
@@ -329,7 +329,7 @@
             <div class="rovix-card p-5 sm:p-6">
                 <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-slate-100">
                     <h4 class="font-medium text-[15px] text-[#101010] tracking-[-0.01em] flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <svg class="w-4 h-4 text-[#1E3A8A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                         <span>Peta Lokasi Kerusakan Jalan</span>
                     </h4>
                     <a href="https://www.google.com/maps?q={{ $report->latitude }},{{ $report->longitude }}" target="_blank"
@@ -373,7 +373,7 @@
                         <span>Disposisi SPK Digital Dinas PU</span>
                     </h4>
                     <span class="px-2.5 py-0.5 rounded-full text-[12px] font-medium
-                        {{ $report->workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : 'bg-[#0F172A] text-white' }}">
+                        {{ $report->workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D] border border-emerald-200' : 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' }}">
                         SPK: {{ ucfirst($report->workOrder->work_status) }}
                     </span>
                 </div>
@@ -420,7 +420,7 @@
                     <ul class="space-y-3.5">
                         @forelse($report->auditLogs as $log)
                         <li class="relative flex gap-3 text-[13px]">
-                            <div class="flex-none w-2.5 h-2.5 rounded-full bg-[#16A34A] mt-1.5 ring-4 ring-slate-100"></div>
+                            <div class="flex-none w-2.5 h-2.5 rounded-full bg-[#1E3A8A] mt-1.5 ring-4 ring-slate-100"></div>
                             <div class="flex-auto">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-medium text-[#101010]">{{ $log->action_name }}</span>
@@ -431,7 +431,7 @@
                                 <p class="text-[12px] text-slate-600 mt-0.5">
                                     Pelaku: <span class="font-medium text-slate-800">{{ $log->user->name ?? 'Sistem' }}</span>
                                     @if($log->new_status)
-                                        • Status: <span class="font-medium text-[#15803D]">{{ $log->new_status }}</span>
+                                        • Status: <span class="font-medium text-[#1E3A8A]">{{ $log->new_status }}</span>
                                     @endif
                                 </p>
                             </div>
@@ -469,8 +469,8 @@
         const customMarkerIcon = L.divIcon({
             className: 'custom-show-pin',
             html: `
-                <div style="background-color: #0F172A; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.4);">
-                    <div style="background-color: #4ADE80; width: 10px; height: 10px; border-radius: 50%;"></div>
+                <div style="background-color: #1E3A8A; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(0,0,0,0.4);">
+                    <div style="background-color: #F59E0B; width: 10px; height: 10px; border-radius: 50%;"></div>
                 </div>
             `,
             iconSize: [30, 30],
@@ -483,14 +483,14 @@
             <div style="font-family: 'Inter', sans-serif; font-size: 12px;">
                 <strong style="color: #0F172A;">{{ $report->ticket_code }}</strong><br>
                 <span>{{ $report->district->name ?? 'Kecamatan' }}</span><br>
-                <span style="font-family: ui-monospace, monospace; font-size: 11px; color: #16A34A;">{{ $report->latitude }}, {{ $report->longitude }}</span>
+                <span style="font-family: ui-monospace, monospace; font-size: 11px; color: #1E3A8A;">{{ $report->latitude }}, {{ $report->longitude }}</span>
             </div>
         `).openPopup();
 
         // Tambah lingkaran radius indikator 30m
         L.circle([reportLat, reportLng], {
-            color: '#16A34A',
-            fillColor: '#16A34A',
+            color: '#1E3A8A',
+            fillColor: '#1E3A8A',
             fillOpacity: 0.14,
             radius: 30
         }).addTo(mapShow);

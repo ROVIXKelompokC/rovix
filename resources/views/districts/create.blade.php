@@ -33,7 +33,7 @@
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Kode Zonasi Wilayah (City Code)</label>
                     <input type="text" name="city_code" value="{{ old('city_code') }}" required
                         placeholder="Contoh: JKS-04"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech uppercase focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech uppercase focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     <p class="text-[12px] text-slate-500 mt-1.5">Gunakan kode unik 3 huruf kota diikuti nomor urut zona (otomatis huruf kapital).</p>
                 </div>
 
@@ -41,7 +41,7 @@
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Nama Wilayah Kecamatan</label>
                     <input type="text" name="name" value="{{ old('name') }}" required
                         placeholder="Contoh: Kecamatan Cilandak"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     <p class="text-[12px] text-slate-500 mt-1.5">Sertakan awalan "Kecamatan" agar konsisten dengan struktur laporan.</p>
                 </div>
             </div>
@@ -55,7 +55,7 @@
                 <a href="{{ route('admin.districts.index') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium text-center transition">
                     Batal
                 </a>
-                <button type="submit" class="px-5 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition text-center cursor-pointer">
+                <button type="submit" class="px-5 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition text-center cursor-pointer">
                     Simpan Wilayah Baru
                 </button>
             </div>

@@ -212,7 +212,8 @@ class WorkOrderController extends Controller
     {
         $prefix = 'SPK-PU-' . now()->format('Y') . '-';
 
-        $maxSuffix = WorkOrder::where('spk_number', 'like', $prefix . '%')
+        $maxSuffix = WorkOrder::withTrashed()
+            ->where('spk_number', 'like', $prefix . '%')
             ->pluck('spk_number')
             ->map(fn ($n) => (int) substr($n, strlen($prefix)))
             ->max() ?? 0;

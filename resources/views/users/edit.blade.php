@@ -36,7 +36,7 @@
                     </label>
                     <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required maxlength="150"
                         placeholder="Nama lengkap sesuai identitas"
-                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     @error('name')
                         <p class="text-[12px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -48,7 +48,7 @@
                     </label>
                     <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required maxlength="100"
                         placeholder="nama@rovix.id"
-                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     @error('email')
                         <p class="text-[12px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -62,7 +62,7 @@
                     </label>
                     <input id="phone_number" type="text" name="phone_number" value="{{ old('phone_number', $user->phone_number) }}" required maxlength="20"
                         placeholder="0812xxxxxxxx"
-                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('phone_number') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('phone_number') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     @error('phone_number')
                         <p class="text-[12px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -73,7 +73,7 @@
                         Peran Hak Akses (RBAC) <span class="text-red-600">*</span>
                     </label>
                     <select id="role" name="role" required
-                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('role') ? 'border-red-400' : 'border-slate-200' }} text-[#101010] text-[13px] bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none cursor-pointer transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('role') ? 'border-red-400' : 'border-slate-200' }} text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none cursor-pointer transition">
                         <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Admin Dinas PU (Pengelola Utama)</option>
                         <option value="petugas" {{ old('role', $user->role) === 'petugas' ? 'selected' : '' }}>Petugas Lapangan (Pelaksana SPK)</option>
                         <option value="warga" {{ old('role', $user->role) === 'warga' ? 'selected' : '' }}>Warga Pelapor (Akses Publik)</option>
@@ -90,7 +90,7 @@
                     Zona Wilayah Tugas (Kecamatan)
                 </label>
                 <select id="district_id" name="district_id"
-                    class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('district_id') ? 'border-red-400' : 'border-slate-200' }} text-[#101010] text-[13px] bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none cursor-pointer transition">
+                    class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('district_id') ? 'border-red-400' : 'border-slate-200' }} text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none cursor-pointer transition">
                     <option value="">-- Lintas Wilayah / Tanpa Spesifikasi Kecamatan --</option>
                     @foreach($districts as $d)
                         <option value="{{ $d->id }}" {{ (string) old('district_id', $user->district_id) === (string) $d->id ? 'selected' : '' }}>
@@ -111,7 +111,7 @@
                     </label>
                     <input id="password" type="password" name="password"
                         placeholder="Kosongkan jika tidak mengubah kata sandi"
-                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-200' }} bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     @error('password')
                         <p class="text-[12px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -123,7 +123,7 @@
                     </label>
                     <input id="password_confirmation" type="password" name="password_confirmation"
                         placeholder="Ulangi kata sandi baru"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                 </div>
             </div>
 
@@ -154,7 +154,7 @@
                     Batal
                 </a>
                 <button type="submit"
-                    class="px-5 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition text-center cursor-pointer">
+                    class="px-5 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition text-center cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>

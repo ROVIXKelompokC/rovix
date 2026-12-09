@@ -18,7 +18,7 @@
                     Daftar Tugas Aktif
                 </a>
                 <a href="{{ route('petugas.history') }}"
-                    class="px-3.5 py-1.5 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium transition inline-flex items-center gap-1">
+                    class="px-3.5 py-1.5 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition inline-flex items-center gap-1">
                     <span>Riwayat Selesai</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
@@ -61,14 +61,13 @@
                             </td>
                             <td class="inline-block md:table-cell md:px-5 md:py-4 whitespace-nowrap">
                                 <span class="px-2.5 py-1 text-[12px] font-medium rounded-full
-                                    {{ $wo->work_status === 'in_progress' ? 'bg-[#0F172A] text-white' : 'bg-amber-50 text-amber-700' }}">
+                                    {{ $wo->work_status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                                     {{ ucfirst(str_replace('_', ' ', $wo->work_status)) }}
                                 </span>
                             </td>
                             <td class="block md:table-cell md:px-5 md:py-4 text-left md:text-right whitespace-nowrap pt-2 md:pt-4 border-t md:border-t-0 border-slate-100">
                                 <a href="{{ route('petugas.work-orders.show', $wo) }}#update-progres"
-                                    class="inline-flex items-center justify-center w-full md:w-auto px-4 py-2 md:py-1.5 rounded-full text-[12px] font-medium text-white transition
-                                        {{ $wo->work_status === 'assigned' ? 'bg-[#0F172A] hover:bg-slate-800' : 'bg-[#16A34A] hover:bg-[#15803D]' }}">
+                                    class="inline-flex items-center justify-center w-full md:w-auto px-4 py-2 md:py-1.5 rounded-full text-[12px] font-medium text-white transition bg-[#1E3A8A] hover:bg-[#172554]">
                                     {{ $wo->work_status === 'assigned' ? 'Mulai Kerjakan' : 'Selesaikan' }}
                                 </a>
                             </td>
@@ -77,7 +76,7 @@
                         <tr class="block md:table-row">
                             <td colspan="5" class="block md:table-cell px-5 py-12 text-center text-slate-500 text-[13px]">
                                 Tidak ada SPK aktif yang perlu diperbarui. Cek
-                                <a href="{{ route('petugas.history') }}" class="text-[#16A34A] font-medium hover:underline">Riwayat Pengerjaan</a>.
+                                <a href="{{ route('petugas.history') }}" class="text-[#1E3A8A] font-medium hover:underline">Riwayat Pengerjaan</a>.
                             </td>
                         </tr>
                     @endforelse
