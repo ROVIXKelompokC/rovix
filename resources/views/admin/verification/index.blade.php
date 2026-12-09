@@ -63,9 +63,9 @@
                     @php
                         $currentStatus = request('status');
                         $statusTabs = [
-                            ['key' => 'all', 'label' => 'Semua', 'count' => $stats['total'], 'active' => (! $currentStatus || $currentStatus === 'all'), 'activeCls' => 'bg-[#0F172A] text-white', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
+                            ['key' => 'all', 'label' => 'Semua', 'count' => $stats['total'], 'active' => (! $currentStatus || $currentStatus === 'all'), 'activeCls' => 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
                             ['key' => 'submitted', 'label' => 'Menunggu', 'count' => $stats['submitted'], 'active' => ($currentStatus === 'submitted'), 'activeCls' => 'bg-amber-600 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-amber-50 hover:text-amber-800'],
-                            ['key' => 'verified', 'label' => 'Verified', 'count' => $stats['verified'], 'active' => ($currentStatus === 'verified'), 'activeCls' => 'bg-[#16A34A] text-white', 'inactiveCls' => 'text-slate-600 hover:bg-emerald-50 hover:text-[#15803D]'],
+                            ['key' => 'verified', 'label' => 'Verified', 'count' => $stats['verified'], 'active' => ($currentStatus === 'verified'), 'activeCls' => 'bg-[#1E3A8A] text-white', 'inactiveCls' => 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#1E3A8A]'],
                             ['key' => 'rejected', 'label' => 'Rejected', 'count' => $stats['rejected'], 'active' => ($currentStatus === 'rejected'), 'activeCls' => 'bg-red-600 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-red-50 hover:text-red-700'],
                             ['key' => 'archived', 'label' => 'Arsip Invalid', 'count' => ($stats['archived'] ?? 0), 'active' => ($currentStatus === 'archived'), 'activeCls' => 'bg-slate-800 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
                         ];
@@ -193,7 +193,7 @@
                                             <div class="min-w-0 flex-1 space-y-1">
                                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                                     <a href="{{ route('admin.verification.show', $report->id) }}"
-                                                        class="font-mono-tech font-semibold text-[#101010] hover:text-[#16A34A] transition text-[13px]">
+                                                        class="font-mono-tech font-semibold text-[#101010] hover:text-[#1E3A8A] transition text-[13px]">
                                                         {{ $report->ticket_code }}
                                                     </a>
                                                     <span class="text-slate-300">&bull;</span>
@@ -214,7 +214,7 @@
                                                     <span class="font-medium text-slate-700">{{ $report->district->name ?? '-' }}</span>
                                                     <button type="button"
                                                         onclick="focusReportMarker({{ $report->id }}, {{ (float) $report->latitude }}, {{ (float) $report->longitude }})"
-                                                        class="inline-flex items-center gap-1 text-[#15803D] hover:text-[#16A34A] font-medium hover:underline transition">
+                                                        class="inline-flex items-center gap-1 text-[#1E3A8A] hover:text-[#172554] font-medium hover:underline transition">
                                                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
                                                         </svg>
@@ -288,7 +288,7 @@
                                             @elseif($report->status === 'submitted')
                                                 <button type="button"
                                                     onclick="openApproveModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
-                                                    class="px-3 py-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-full text-[12px] font-medium transition">
+                                                    class="px-3 py-1.5 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-full text-[12px] font-medium transition">
                                                     Approve
                                                 </button>
                                                 <a href="{{ route('admin.verification.show', $report->id) }}"
@@ -324,7 +324,7 @@
                                                 @if($report->status === 'rejected')
                                                     <button type="button"
                                                         onclick="openApproveModal({{ $report->id }}, '{{ $report->ticket_code }}', '{{ addslashes(Str::limit($report->description, 70)) }}')"
-                                                        class="px-3 py-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-full text-[12px] font-medium transition">
+                                                        class="px-3 py-1.5 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-full text-[12px] font-medium transition">
                                                         Approve
                                                     </button>
                                                 @endif
@@ -395,7 +395,7 @@
                 <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
                     <span class="text-[12px] text-slate-600">10 aktivitas verifikasi & pengarsipan terbaru</span>
                     <button type="button" onclick="toggleAuditLogTab(false)"
-                        class="text-[12px] font-medium text-[#0F172A] hover:text-[#16A34A] transition">
+                        class="text-[12px] font-medium text-[#0F172A] hover:text-[#1E3A8A] transition">
                         &larr; Kembali ke Antrean
                     </button>
                 </div>
@@ -418,7 +418,7 @@
                                     <td class="px-4 py-3 whitespace-nowrap">
                                         @if($log->report)
                                             <a href="{{ route('admin.verification.show', $log->report->id) }}"
-                                                class="font-mono-tech font-medium text-[#101010] hover:text-[#16A34A] transition">
+                                                class="font-mono-tech font-medium text-[#101010] hover:text-[#1E3A8A] transition">
                                                 {{ $log->report->ticket_code }}
                                             </a>
                                             <span class="block text-[12px] text-slate-500">{{ $log->report->district->name ?? '-' }}</span>
@@ -434,7 +434,7 @@
                                         <div class="inline-flex items-center gap-1.5 text-[12px] font-medium">
                                             <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">{{ $log->previous_status ?? 'none' }}</span>
                                             <span class="text-slate-400">&rarr;</span>
-                                            <span class="px-2 py-0.5 rounded-full {{ $log->new_status === 'verified' ? 'bg-sky-50 text-sky-700' : ($log->new_status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-[#0F172A] text-white') }}">
+                                            <span class="px-2 py-0.5 rounded-full {{ $log->new_status === 'verified' ? 'bg-sky-50 text-sky-700' : ($log->new_status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]') }}">
                                                 {{ $log->new_status }}
                                             </span>
                                         </div>
@@ -523,7 +523,7 @@
                     Batal
                 </button>
                 <button type="submit"
-                    class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition">
+                    class="px-4 py-2 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition">
                     Setujui
                 </button>
             </div>

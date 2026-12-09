@@ -27,7 +27,7 @@
                     <p class="text-[12px] text-slate-500 mt-0.5">{{ $rep->district->name ?? '-' }} / {{ $rep->category->category_name ?? '-' }}</p>
                 </div>
                 <a href="{{ route('ratings.create', $rep->id) }}"
-                    class="px-3.5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition shrink-0">
+                    class="px-3.5 py-2 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition shrink-0">
                     Beri Rating
                 </a>
             </div>

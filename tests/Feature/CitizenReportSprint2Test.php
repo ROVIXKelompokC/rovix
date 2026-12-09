@@ -446,4 +446,33 @@ class CitizenReportSprint2Test extends TestCase
         $showResponse->assertViewHas('nearbyReports', fn ($collection) => $collection->contains('id', $nearbyActive->id));
         $showResponse->assertSee('RVX-2026-NEAR1');
     }
+
+    public function test_store_generates_unique_ticket_code_when_latest_report_is_soft_deleted(): void
+    {
+        Storage::fake('public');
+        $year = date('Y');
+
+        $first = $this->makeReport(['ticket_code' => "RVX-{$year}-0001"]);
+        $second = $this->makeReport(['ticket_code' => "RVX-{$year}-0002"]);
+        $second->delete();
+
+        $response = $this->actingAs($this->warga)
+            ->post(route('warga.reports.store'), [
+                'photo' => UploadedFile::fake()->image('jalan.jpg', 640, 480),
+                'category_id' => $this->categoryNew->id,
+                'district_id' => $this->districtNew->id,
+                'latitude' => -6.28950000,
+                'longitude' => 106.84020000,
+                'description' => 'Lubang jalan cukup dalam di dekat persimpangan utama.',
+            ]);
+
+        $created = Report::where('user_id', $this->warga->id)
+            ->where('id', '>', $second->id)
+            ->first();
+
+        $this->assertNotNull($created);
+        $this->assertNotSame($second->ticket_code, $created->ticket_code);
+        $this->assertNotSame($first->ticket_code, $created->ticket_code);
+        $response->assertRedirect(route('warga.reports.show', $created->id));
+    }
 }

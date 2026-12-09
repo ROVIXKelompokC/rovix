@@ -19,7 +19,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <span class="font-mono-tech font-semibold text-[16px] text-[#101010]">{{ $workOrder->spk_number }}</span>
                 <span class="px-3 py-1 text-[12px] font-medium rounded-full
-                    {{ $workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : ($workOrder->work_status === 'in_progress' ? 'bg-[#0F172A] text-white' : 'bg-amber-50 text-amber-700') }}">
+                    {{ $workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : ($workOrder->work_status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : 'bg-amber-50 text-amber-700') }}">
                     {{ ucfirst(str_replace('_', ' ', $workOrder->work_status)) }}
                 </span>
             </div>
@@ -51,7 +51,7 @@
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <p class="text-[12px] font-medium text-slate-500">Bukti Foto Setelah Perbaikan</p>
-                    <a href="{{ $afterPhotoSrc }}" target="_blank" rel="noopener" class="text-[12px] font-medium text-[#0F172A] hover:text-[#16A34A] inline-flex items-center gap-1 transition">
+                    <a href="{{ $afterPhotoSrc }}" target="_blank" rel="noopener" class="text-[12px] font-medium text-[#0F172A] hover:text-[#1E3A8A] inline-flex items-center gap-1 transition">
                         <span>Perbesar</span>
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>

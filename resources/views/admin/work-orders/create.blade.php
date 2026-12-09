@@ -39,13 +39,13 @@
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Nomor SPK</label>
                     <input type="text" name="spk_number" value="{{ old('spk_number', $nextSpkNumber) }}" required maxlength="50"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     <p class="text-[12px] text-slate-500 mt-1.5">Terisi otomatis, boleh diubah selama unik.</p>
                 </div>
 
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Laporan Terverifikasi</label>
-                    <select name="report_id" id="report_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                    <select name="report_id" id="report_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                         @foreach($reports as $r)
                             <option value="{{ $r->id }}" data-severity="{{ $r->category->severity_level ?? 1 }}" {{ (string) old('report_id', $selectedReportId) === (string) $r->id ? 'selected' : '' }}>
                                 {{ $r->ticket_code }} - {{ $r->district->name ?? '-' }} - {{ \Illuminate\Support\Str::limit($r->description, 60) }}
@@ -66,7 +66,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Petugas Pelaksana</label>
-                    <select name="officer_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                    <select name="officer_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-[#101010] text-[13px] bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                         <option value="">-- Otomatis (beban kerja paling ringan) --</option>
                         @foreach($officers as $i => $o)
                             <option value="{{ $o->id }}" {{ (string) old('officer_id') === (string) $o->id ? 'selected' : '' }}>
@@ -81,7 +81,7 @@
                 <div>
                     <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Target SLA (Batas Penyelesaian)</label>
                     <input type="date" name="target_sla" value="{{ old('target_sla', $defaultSla) }}" min="{{ now()->toDateString() }}" required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-[#101010] text-[13px] font-mono-tech focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">
                     <p class="text-[12px] text-slate-500 mt-1.5">Jika bentrok dengan jadwal petugas, tanggal otomatis digeser ke hari kosong terdekat.</p>
                 </div>
             </div>
@@ -90,12 +90,12 @@
                 <label class="block text-[13px] font-medium text-[#101010] mb-1.5">Catatan Perbaikan / Instruksi Kerja</label>
                 <textarea name="repair_notes" rows="4" maxlength="1000"
                     placeholder="Contoh: Lakukan penambalan cold-mix aspal, utamakan jam non-puncak."
-                    class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white text-[#101010] text-[13px] leading-5 focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 outline-none transition">{{ old('repair_notes') }}</textarea>
+                    class="w-full px-3.5 py-3 rounded-2xl border border-slate-200 bg-white text-[#101010] text-[13px] leading-5 focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 outline-none transition">{{ old('repair_notes') }}</textarea>
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('admin.work-orders.index') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium text-center transition">Batal</a>
-                <button type="submit" class="px-5 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition text-center shadow-sm">
+                <button type="submit" class="px-5 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition text-center shadow-sm">
                     Terbitkan SPK
                 </button>
             </div>

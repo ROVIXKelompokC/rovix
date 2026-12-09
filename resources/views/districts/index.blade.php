@@ -53,7 +53,7 @@
                 </div>
 
                 <a href="{{ route('admin.districts.create') }}"
-                    class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition shrink-0 inline-flex items-center gap-1.5">
+                    class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition shrink-0 inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     <span>Tambah Wilayah</span>
                 </a>
@@ -108,7 +108,7 @@
                                 <span class="px-2 py-0.5 rounded-full bg-[#0F172A] text-white font-mono-tech font-medium text-[11px]">
                                     {{ $district->city_code }}
                                 </span>
-                                <a href="{{ route('admin.districts.show', $district->id) }}" class="font-medium text-[#101010] hover:text-[#16A34A] transition">
+                                <a href="{{ route('admin.districts.show', $district->id) }}" class="font-medium text-[#101010] hover:text-[#1E3A8A] transition">
                                     {{ $district->name }}
                                 </a>
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-medium {{ $hasOfficers ? 'bg-emerald-50 text-[#15803D]' : 'bg-amber-50 text-amber-700' }}">

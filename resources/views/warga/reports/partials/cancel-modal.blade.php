@@ -4,11 +4,11 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="cancelModalTitle">
-    <div class="w-full max-w-md rounded-[20px] bg-white shadow-2xl ring-1 ring-slate-900/10 overflow-hidden">
+    <div id="cancelReportModalCard" class="rovix-dialog-bounce w-full max-w-md rounded-[20px] bg-white shadow-2xl ring-1 ring-slate-900/10 overflow-hidden">
         <!-- Header Modal -->
         <div class="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 flex items-center justify-center shrink-0">
+                <div id="cancelReportModalBadge" class="rovix-vec-badge-error w-8 h-8 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                 </div>
                 <h3 id="cancelModalTitle" class="font-medium text-[15px] text-white truncate tracking-[-0.01em]">
@@ -72,6 +72,19 @@
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+
+        const card = document.getElementById('cancelReportModalCard');
+        if (card) {
+            card.classList.remove('rovix-dialog-bounce');
+            void card.offsetWidth;
+            card.classList.add('rovix-dialog-bounce');
+        }
+        const badge = document.getElementById('cancelReportModalBadge');
+        if (badge) {
+            badge.classList.remove('rovix-vec-badge-error');
+            void badge.offsetWidth;
+            badge.classList.add('rovix-vec-badge-error');
+        }
     }
 
     function closeCancelReportModal() {

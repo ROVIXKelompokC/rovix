@@ -27,7 +27,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-            <a href="{{ route('admin.users.edit', $user) }}" class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] text-center flex-1 sm:flex-none cursor-pointer transition">
+            <a href="{{ route('admin.users.edit', $user) }}" class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] text-center flex-1 sm:flex-none cursor-pointer transition">
                 Edit Data
             </a>
             <a href="{{ route('admin.users.index') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 font-medium rounded-full text-[12px] text-center flex-1 sm:flex-none transition">

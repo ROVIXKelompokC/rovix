@@ -14,7 +14,7 @@
                 <span>Kembali ke Detail Tiket</span>
             </a>
             <span class="text-slate-300">/</span>
-            <span class="font-mono-tech font-medium text-[#15803D] truncate">{{ $report->ticket_code }}</span>
+            <span class="font-mono-tech font-medium text-[#1E3A8A] truncate">{{ $report->ticket_code }}</span>
         </div>
         <span class="px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-amber-100 text-amber-800">
             Menunggu Verifikasi
@@ -47,7 +47,7 @@
                 <div class="rovix-card p-5 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">1</span>
+                            <span class="w-6 h-6 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">1</span>
                             <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Foto Bukti Kerusakan Jalan</h3>
                             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[12px] font-medium">Opsional Diganti</span>
                         </div>
@@ -81,8 +81,8 @@
                         <!-- Dropzone Ganti Foto -->
                         <div class="flex flex-col">
                             <label for="photoInput"
-                                class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#0F172A] rounded-2xl p-5 bg-slate-50/60 hover:bg-slate-50 cursor-pointer transition text-center group min-h-[200px]">
-                                <div class="w-11 h-11 rounded-2xl bg-white text-[#0F172A] group-hover:bg-[#0F172A] group-hover:text-white flex items-center justify-center mb-2.5 shadow-sm transition">
+                                class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1E3A8A] rounded-2xl p-5 bg-slate-50/60 hover:bg-[#EFF6FF]/40 cursor-pointer transition text-center group min-h-[200px]">
+                                <div class="w-11 h-11 rounded-2xl bg-white text-[#1E3A8A] group-hover:bg-[#1E3A8A] group-hover:text-white flex items-center justify-center mb-2.5 shadow-sm transition">
                                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                                 </div>
                                 <p class="font-medium text-[13px] text-[#101010]">
@@ -91,7 +91,7 @@
                                 <p class="text-[12px] text-slate-500 mt-1">
                                     Biarkan kosong apabila foto lama sesuai (maks. 10 MB)
                                 </p>
-                                <span class="mt-3 px-4 py-1.5 bg-[#0F172A] text-white text-[12px] font-medium rounded-full shadow-sm transition">
+                                <span class="mt-3 px-4 py-1.5 bg-[#1E3A8A] group-hover:bg-[#172554] text-white text-[12px] font-medium rounded-full shadow-sm transition">
                                     Pilih Foto Pengganti
                                 </span>
                                 <input type="file" name="photo" id="photoInput" accept="image/jpeg,image/png,image/jpg,image/webp" class="hidden">
@@ -110,7 +110,7 @@
                 <!-- 2. KLASIFIKASI KATEGORI, WILAYAH & DESKRIPSI -->
                 <div class="rovix-card p-5 sm:p-6 space-y-5">
                     <div class="flex items-center gap-2.5 pb-3.5 border-b border-slate-100">
-                        <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">2</span>
+                        <span class="w-6 h-6 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">2</span>
                         <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Klasifikasi & Detail Kerusakan</h3>
                         <span class="text-red-500 font-medium text-[13px]">*</span>
                     </div>
@@ -121,7 +121,7 @@
                                 Jenis Kerusakan Jalan <span class="text-red-500">*</span>
                             </label>
                             <select name="category_id" id="category_id" required
-                                class="w-full px-3.5 py-2.5 text-[13px] leading-5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 text-[#101010] transition">
+                                class="w-full px-3.5 py-2.5 text-[13px] leading-5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 text-[#101010] transition">
                                 <option value="">-- Pilih Jenis Kerusakan --</option>
                                 @foreach($categories as $cat)
                                     <option value="{{ $cat->id }}" {{ (int) old('category_id', $report->category_id) === (int) $cat->id ? 'selected' : '' }}>
@@ -139,7 +139,7 @@
                                 Wilayah Kecamatan <span class="text-red-500">*</span>
                             </label>
                             <select name="district_id" id="district_id" required
-                                class="w-full px-3.5 py-2.5 text-[13px] leading-5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 text-[#101010] transition">
+                                class="w-full px-3.5 py-2.5 text-[13px] leading-5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 text-[#101010] transition">
                                 <option value="">-- Pilih Wilayah Kecamatan --</option>
                                 @foreach($districts as $dis)
                                     <option value="{{ $dis->id }}" {{ (int) old('district_id', $report->district_id) === (int) $dis->id ? 'selected' : '' }}>
@@ -162,7 +162,7 @@
                         </div>
                         <textarea name="description" id="description" rows="4" required minlength="10" maxlength="1000"
                             placeholder="Sebutkan deskripsi kerusakan jalan dan patokan lokasi terdekat secara jelas..."
-                            class="w-full px-3.5 py-3 text-[13px] leading-5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 text-[#101010] transition">{{ old('description', $report->description) }}</textarea>
+                            class="w-full px-3.5 py-3 text-[13px] leading-5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 text-[#101010] transition">{{ old('description', $report->description) }}</textarea>
                         <p class="text-[12px] text-slate-500 mt-1.5">
                             Pastikan deskripsi dan patokan lokasi sudah akurat agar petugas lapangan dapat mengidentifikasi titik kerusakan dengan tepat.
                         </p>
@@ -182,13 +182,13 @@
                 <div class="rovix-card p-5 sm:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-slate-100">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">3</span>
+                            <span class="w-6 h-6 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center font-mono-tech text-[12px] font-medium shrink-0">3</span>
                             <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Perbaiki Titik Koordinat</h3>
                             <span class="text-red-500 font-medium text-[13px]">*</span>
                         </div>
                         <button type="button" id="btnDetectGPS"
-                            class="px-3 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-white text-[12px] font-medium rounded-full transition flex items-center gap-1.5 shadow-sm">
-                            <svg class="w-3.5 h-3.5 text-[#4ADE80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                            class="px-3 py-1.5 bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium rounded-full transition flex items-center gap-1.5 shadow-sm">
+                            <svg class="w-3.5 h-3.5 text-[#F59E0B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                             <span id="btnGpsText">Gunakan GPS Saya</span>
                         </button>
                     </div>
@@ -227,7 +227,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-mono text-[10px] font-semibold">LAT</span>
                                 <input type="number" step="any" name="latitude" id="latitude"
                                     value="{{ old('latitude', number_format((float) $report->latitude, 8, '.', '')) }}" required
-                                    class="w-full pl-10 pr-3 py-2 text-[13px] font-mono-tech bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 text-[#101010] transition">
+                                    class="w-full pl-10 pr-3 py-2 text-[13px] font-mono-tech bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 text-[#101010] transition">
                             </div>
                             @error('latitude')
                                 <p class="text-red-600 text-[12px] mt-1 font-medium">{{ $message }}</p>
@@ -242,7 +242,7 @@
                                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-mono text-[10px] font-semibold">LNG</span>
                                 <input type="number" step="any" name="longitude" id="longitude"
                                     value="{{ old('longitude', number_format((float) $report->longitude, 8, '.', '')) }}" required
-                                    class="w-full pl-10 pr-3 py-2 text-[13px] font-mono-tech bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#16A34A] focus:ring-2 focus:ring-[#16A34A]/15 text-[#101010] transition">
+                                    class="w-full pl-10 pr-3 py-2 text-[13px] font-mono-tech bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/15 text-[#101010] transition">
                             </div>
                             @error('longitude')
                                 <p class="text-red-600 text-[12px] mt-1 font-medium">{{ $message }}</p>
@@ -262,7 +262,7 @@
                             Batal
                         </a>
                         <button type="submit" id="btnSubmitEdit"
-                            class="flex-1 px-5 py-2 rounded-full text-[12px] font-medium bg-[#16A34A] hover:bg-[#15803D] text-white transition flex items-center justify-center gap-2 shadow-sm">
+                            class="flex-1 px-5 py-2 rounded-full text-[12px] font-medium bg-[#1E3A8A] hover:bg-[#172554] text-white transition flex items-center justify-center gap-2 shadow-sm">
                             <svg id="submitEditIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                             <span id="submitEditText">Simpan Perubahan</span>
                         </button>
@@ -288,7 +288,7 @@
                 if (!file) return;
 
                 if (file.size > 10 * 1024 * 1024) {
-                    rovixAlert('Ukuran foto melebihi batas maksimal 10 MB. Silakan pilih foto dengan ukuran lebih kecil.', { title: 'Ukuran Foto Terlalu Besar', tone: 'warning' });
+                    rovixAlert('Ukuran foto melebihi batas maksimal 10 MB. Silakan pilih foto dengan ukuran lebih kecil.', { title: 'Ukuran Foto Terlalu Besar', tone: 'danger' });
                     photoInput.value = '';
                     return;
                 }
@@ -325,8 +325,8 @@
                 const len = descInput.value.length;
                 charCounter.textContent = `${len} / 1000 karakter (min. 10)`;
                 charCounter.className = len >= 10
-                    ? 'text-[10px] font-mono-tech text-emerald-700'
-                    : 'text-[10px] font-mono-tech text-[#C76B45]';
+                    ? 'text-[10px] font-mono-tech text-[#1E3A8A] font-medium'
+                    : 'text-[10px] font-mono-tech text-[#D97706]';
             };
             descInput.addEventListener('input', updateCount);
             updateCount();
@@ -352,8 +352,8 @@
         const customIcon = L.divIcon({
             className: 'custom-pin-edit',
             html: `
-                <div style="background-color: #C76B45; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.35);">
-                    <div style="background-color: #ffffff; width: 8px; height: 8px; border-radius: 50%;"></div>
+                <div style="background-color: #1E3A8A; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.35);">
+                    <div style="background-color: #F59E0B; width: 8px; height: 8px; border-radius: 50%;"></div>
                 </div>
             `,
             iconSize: [28, 28],
@@ -453,13 +453,13 @@
                         marker.openPopup();
 
                         btnGpsText.textContent = 'GPS Terkunci';
-                        btnGPS.classList.remove('bg-[#263B36]');
-                        btnGPS.classList.add('bg-emerald-700');
+                        btnGPS.classList.remove('bg-[#1E3A8A]', 'hover:bg-[#172554]');
+                        btnGPS.classList.add('bg-[#172554]');
 
                         setTimeout(() => {
-                            btnGpsText.textContent = 'Gunakan GPS Saya Saat Ini';
-                            btnGPS.classList.remove('bg-emerald-700');
-                            btnGPS.classList.add('bg-[#263B36]');
+                            btnGpsText.textContent = 'Gunakan GPS Saya';
+                            btnGPS.classList.remove('bg-[#172554]');
+                            btnGPS.classList.add('bg-[#1E3A8A]', 'hover:bg-[#172554]');
                             btnGPS.disabled = false;
                         }, 3000);
                     },

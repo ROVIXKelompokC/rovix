@@ -22,9 +22,9 @@
             <span>Kembali ke Daftar Tugas</span>
         </a>
         <div class="flex items-center gap-2">
-            <span class="px-3 py-1 bg-[#0F172A] text-white font-mono-tech font-medium text-[12px] rounded-full">{{ $workOrder->spk_number }}</span>
+            <span class="px-3 py-1 bg-[#1E3A8A] text-white font-mono-tech font-medium text-[12px] rounded-full">{{ $workOrder->spk_number }}</span>
             <span class="px-3 py-1 text-[12px] font-medium rounded-full
-                {{ $workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D]' : ($workOrder->work_status === 'in_progress' ? 'bg-[#0F172A] text-white' : 'bg-amber-50 text-amber-700') }}">
+                {{ $workOrder->work_status === 'completed' ? 'bg-emerald-50 text-[#15803D] border border-emerald-200' : ($workOrder->work_status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
                 {{ ucfirst(str_replace('_', ' ', $workOrder->work_status)) }}
             </span>
         </div>
@@ -38,7 +38,7 @@
                     <p class="text-[12px] font-medium text-slate-500">Foto Kondisi Awal (Before)</p>
                     @if($photoSrc)
                         <a href="{{ $photoSrc }}" target="_blank" rel="noopener"
-                            class="text-[12px] font-medium text-[#0F172A] hover:text-[#16A34A] inline-flex items-center gap-1 transition">
+                            class="text-[12px] font-medium text-[#1E3A8A] hover:text-[#172554] inline-flex items-center gap-1 transition">
                             <span>Perbesar</span>
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                         </a>
@@ -78,7 +78,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <p class="text-[12px] font-medium text-slate-500">Foto Setelah Perbaikan (After)</p>
                     <a href="{{ $afterSrc }}" target="_blank" rel="noopener"
-                        class="text-[12px] font-medium text-[#0F172A] hover:text-[#16A34A] inline-flex items-center gap-1 transition">
+                        class="text-[12px] font-medium text-[#1E3A8A] hover:text-[#172554] inline-flex items-center gap-1 transition">
                         <span>Perbesar</span>
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
@@ -134,7 +134,7 @@
                             </label>
                             <textarea id="repair_notes" name="repair_notes" rows="3" maxlength="1000"
                                 placeholder="Contoh: Lubang ditambal cold-mix 2 karung, area dipadatkan dan dirapikan."
-                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none transition">{{ old('repair_notes') }}</textarea>
+                                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-[13px] text-[#101010] focus:border-[#1E3A8A] outline-none transition">{{ old('repair_notes') }}</textarea>
                         </div>
 
                         @if($completing)
@@ -143,8 +143,8 @@
                                 Foto Bukti Setelah Perbaikan (After) <span class="text-red-600">*</span>
                             </label>
                             <label for="after_photo"
-                                class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#0F172A] rounded-2xl p-4 bg-slate-50/70 hover:bg-slate-50 cursor-pointer transition text-center">
-                                <span class="w-9 h-9 rounded-2xl bg-white text-[#0F172A] flex items-center justify-center shadow-xs mb-2">
+                                class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-[#1E3A8A] rounded-2xl p-4 bg-slate-50/70 hover:bg-[#EFF6FF]/40 cursor-pointer transition text-center">
+                                <span class="w-9 h-9 rounded-2xl bg-white text-[#1E3A8A] flex items-center justify-center shadow-xs mb-2">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                                 </span>
                                 <span id="afterPhotoLabel" class="text-[12px] font-medium text-[#101010]">Pilih foto setelah perbaikan</span>
@@ -158,8 +158,7 @@
                         @endif
 
                         <button type="submit" id="btnUpdateProgres"
-                            class="w-full px-4 py-2.5 rounded-full text-[13px] font-medium text-white transition
-                                {{ $completing ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-[#0F172A] hover:bg-slate-800' }}">
+                            class="w-full px-4 py-2.5 rounded-full text-[13px] font-medium text-white transition bg-[#1E3A8A] hover:bg-[#172554]">
                             {{ $completing ? 'Tandai Selesai & Kirim Bukti' : 'Mulai Pengerjaan' }}
                         </button>
                     </form>
@@ -196,7 +195,7 @@
                         <a target="_blank" rel="noopener"
                             href="https://www.google.com/maps/dir/?api=1&destination={{ $r->latitude }},{{ $r->longitude }}"
                             class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium text-center transition inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-[#16A34A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <svg class="w-3.5 h-3.5 text-[#1E3A8A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                             <span>Navigasi Google Maps</span>
                         </a>
                     @endif
@@ -220,6 +219,13 @@
             photoInput.addEventListener('change', function () {
                 const file = this.files && this.files[0];
                 if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    rovixAlert('Ukuran foto melebihi batas maksimal 2 MB.', { title: 'Gagal Mengunggah Foto', tone: 'danger' });
+                    this.value = '';
+                    if (photoLabel) photoLabel.textContent = 'Pilih foto setelah perbaikan';
+                    if (previewWrap) previewWrap.classList.add('hidden');
+                    return;
+                }
                 if (photoLabel) photoLabel.textContent = file.name;
                 if (previewWrap && previewImg && file.type.startsWith('image/')) {
                     const reader = new FileReader();

@@ -131,7 +131,7 @@
                     <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Tiket Laporan Kerusakan Terbaru</h3>
                     <p class="text-[12px] text-slate-500 mt-0.5">5 laporan pengaduan terakhir yang masuk</p>
                 </div>
-                <a href="{{ route('admin.verification.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#16A34A] transition inline-flex items-center gap-1 shrink-0">
+                <a href="{{ route('admin.verification.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#1E3A8A] transition inline-flex items-center gap-1 shrink-0">
                     <span>Lihat antrean</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
@@ -150,7 +150,7 @@
                         @forelse($recentReports as $report)
                         <tr class="block sm:table-row p-4 sm:p-0 space-y-2 sm:space-y-0 hover:bg-slate-50/80 transition-colors">
                             <td class="block sm:table-cell sm:px-5 sm:py-3.5 font-mono-tech font-medium text-[#101010] whitespace-nowrap">
-                                <a href="{{ route('admin.verification.show', $report->id) }}" class="hover:text-[#16A34A] transition">{{ $report->ticket_code }}</a>
+                                <a href="{{ route('admin.verification.show', $report->id) }}" class="hover:text-[#1E3A8A] transition">{{ $report->ticket_code }}</a>
                             </td>
                             <td class="block sm:table-cell sm:px-4 sm:py-3.5">
                                 <p class="font-medium text-[#101010] line-clamp-1">{{ $report->description }}</p>
@@ -163,7 +163,7 @@
                             </td>
                             <td class="inline-block sm:table-cell sm:px-5 sm:py-3.5 sm:text-right whitespace-nowrap">
                                 <span class="px-2.5 py-1 rounded-full font-medium text-[12px]
-                                    {{ $report->status === 'resolved' ? 'bg-emerald-50 text-[#15803D]' : ($report->status === 'in_progress' ? 'bg-[#0F172A] text-white' : ($report->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')) }}">
+                                    {{ $report->status === 'resolved' ? 'bg-emerald-50 text-[#15803D]' : ($report->status === 'in_progress' ? 'bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE]' : ($report->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700')) }}">
                                     {{ ucfirst(str_replace('_', ' ', $report->status)) }}
                                 </span>
                             </td>
@@ -184,7 +184,7 @@
                     <h3 class="font-medium text-[#101010] text-[15px] tracking-[-0.01em]">Surat Perintah Kerja (SPK) Aktif</h3>
                     <p class="text-[12px] text-slate-500 mt-0.5">Penugasan lapangan berjalan</p>
                 </div>
-                <a href="{{ route('admin.work-orders.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#16A34A] transition inline-flex items-center gap-1 shrink-0">
+                <a href="{{ route('admin.work-orders.index') }}" class="text-[13px] font-medium text-[#0F172A] hover:text-[#1E3A8A] transition inline-flex items-center gap-1 shrink-0">
                     <span>Kelola SPK</span>
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                 </a>
@@ -203,7 +203,7 @@
                         @forelse($activeWorkOrders as $wo)
                         <tr class="block sm:table-row p-4 sm:p-0 space-y-2 sm:space-y-0 hover:bg-slate-50/80 transition-colors">
                             <td class="block sm:table-cell sm:px-5 sm:py-3.5 font-mono-tech font-medium text-[#101010] whitespace-nowrap">
-                                <a href="{{ route('admin.work-orders.show', $wo) }}" class="hover:text-[#16A34A] transition">{{ $wo->spk_number }}</a>
+                                <a href="{{ route('admin.work-orders.show', $wo) }}" class="hover:text-[#1E3A8A] transition">{{ $wo->spk_number }}</a>
                             </td>
                             <td class="block sm:table-cell sm:px-4 sm:py-3.5">
                                 <p class="font-medium text-[#101010]">{{ $wo->officer->name ?? '-' }}</p>

@@ -121,12 +121,13 @@ class ReportController extends Controller
         $photoPath = $photoFile->store('reports', 'public');
 
         // Buat nomor kode tiket unik berformat: RVX-YYYY-XXXX (contoh: RVX-2026-0004)
+        // Gunakan withTrashed() agar tidak bentrok dengan tiket yang sudah di-soft delete
         $year = date('Y');
-        $lastReport = Report::latest('id')->first();
-        $nextNumber = $lastReport ? ((int) $lastReport->id + 1) : 1;
+        $lastId = (int) (Report::withTrashed()->max('id') ?? 0);
+        $nextNumber = $lastId + 1;
         $ticketCode = sprintf('RVX-%s-%04d', $year, $nextNumber);
 
-        while (Report::where('ticket_code', $ticketCode)->exists()) {
+        while (Report::withTrashed()->where('ticket_code', $ticketCode)->exists()) {
             $nextNumber++;
             $ticketCode = sprintf('RVX-%s-%04d', $year, $nextNumber);
         }

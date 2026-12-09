@@ -73,9 +73,9 @@
                                 <p class="text-[11px] text-slate-500 mt-1">Menunggu verifikasi</p>
                             </label>
 
-                            <label class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 has-[:checked]:bg-emerald-50/70 has-[:checked]:border-[#16A34A] p-3 text-[13px] transition">
+                            <label class="cursor-pointer rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 has-[:checked]:bg-[#EFF6FF] has-[:checked]:border-[#1E3A8A] p-3 text-[13px] transition">
                                 <div class="flex items-center gap-2 font-medium text-[#15803D]">
-                                    <input type="radio" name="status" value="verified" class="accent-[#16A34A]" {{ old('status', $report->status) === 'verified' ? 'checked' : '' }}>
+                                    <input type="radio" name="status" value="verified" class="accent-[#1E3A8A]" {{ old('status', $report->status) === 'verified' ? 'checked' : '' }}>
                                     <span>Verified</span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-1">Siap diteruskan ke SPK</p>
@@ -151,7 +151,7 @@
                             Batal
                         </a>
                         <button type="submit"
-                            class="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-[12px] font-medium transition">
+                            class="px-4 py-2 rounded-full bg-[#1E3A8A] hover:bg-[#172554] text-white text-[12px] font-medium transition">
                             Simpan Perubahan
                         </button>
                     </div>

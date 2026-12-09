@@ -305,7 +305,7 @@
                                 </div>
                                 <div class="flex items-center justify-end">
                                     <button type="submit"
-                                        class="px-4 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition inline-flex items-center gap-1.5">
+                                        class="px-4 py-2 bg-[#1E3A8A] hover:bg-[#172554] text-white font-medium rounded-full text-[12px] transition inline-flex items-center gap-1.5">
                                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                         <span>Setujui Laporan</span>
                                     </button>
@@ -423,7 +423,7 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2">
                                             <a href="{{ route('admin.verification.show', $nearby->id) }}"
-                                                class="font-mono-tech font-medium text-[#101010] hover:text-[#16A34A] transition">
+                                                class="font-mono-tech font-medium text-[#101010] hover:text-[#1E3A8A] transition">
                                                 {{ $nearby->ticket_code }}
                                             </a>
                                             <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-mono-tech text-[11px] font-medium">
