@@ -105,24 +105,16 @@ class RatingController extends Controller
             ->with('success', 'Penilaian dan ulasan perbaikan jalan berhasil diperbarui.');
     }
 
-    // SCRUM-98 (Delete): Menghapus ulasan (oleh warga pemilik atau moderasi Admin)
+    // SCRUM-98 (Delete): Menghapus ulasan (khusus warga pemilik ulasan)
     public function destroy($id)
     {
         $rating = Rating::findOrFail($id);
 
-        $isOwner = Auth::user()->role === 'warga' && $rating->user_id === Auth::id();
-        $isAdmin = Auth::user()->role === 'admin';
-
-        if (!$isOwner && !$isAdmin) {
+        if (Auth::user()->role !== 'warga' || $rating->user_id !== Auth::id()) {
             abort(403, 'Anda tidak berhak menghapus ulasan ini.');
         }
 
         $rating->delete();
-
-        if ($isAdmin) {
-            return redirect()->route('admin.ratings.index')
-                ->with('success', 'Ulasan warga berhasil dihapus melalui moderasi Admin.');
-        }
 
         return redirect()->route('warga.ratings.index')
             ->with('success', 'Penilaian dan ulasan Anda berhasil dihapus.');

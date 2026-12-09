@@ -1,52 +1,55 @@
 @extends('layouts.app')
 
 @section('title', 'Tambah Kategori Kerusakan — ROVIX')
-@section('header', 'Tambah Kategori Kerusakan Jalan')
-@section('subheader', 'Tambahkan jenis kerusakan jalan baru beserta tingkat keparahannya (skala 1 sampai 5)')
+@section('header', 'Tambah Kategori Kerusakan')
+@section('subheader', 'Tambahkan jenis kerusakan jalan beserta tingkat keparahannya (skala 1–5)')
 
 @section('content')
-<div class="bg-[#F4F1EA] rounded-lg border border-[#263B36]/15 p-6 max-w-xl my-4">
-    @if(session('success'))
-        <div class="mb-4 px-3 py-2 rounded bg-[#A7B5A0]/40 text-[#263B36] text-xs font-medium">
-            {{ session('success') }}
-        </div>
-    @endif
+<div class="max-w-xl mx-auto space-y-5">
+    <div>
+        <a href="{{ route('admin.categories.index') }}" class="inline-flex items-center gap-1.5 text-[13px] text-slate-600 hover:text-[#101010] font-medium transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Kembali ke Daftar Kategori</span>
+        </a>
+    </div>
 
-    <form action="{{ route('admin.categories.store') }}" method="POST" class="space-y-4">
-        @csrf
+    <div class="rovix-card p-6 sm:p-7">
+        <form action="{{ route('admin.categories.store') }}" method="POST" class="space-y-5">
+            @csrf
 
-        <div>
-            <label for="category_name" class="block text-[11px] font-mono-tech uppercase text-[#353A37]/75 mb-1">Nama Kategori</label>
-            <input type="text" id="category_name" name="category_name" value="{{ old('category_name') }}"
-                placeholder="Contoh: Jalan Berlubang Dalam"
-                class="px-3 py-2 rounded border border-[#263B36]/25 bg-white text-[#353A37] text-xs w-full focus:border-[#C76B45] outline-none">
-            @error('category_name')
-                <p class="mt-1 text-[11px] text-[#C76B45]">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="category_name" class="block text-[13px] font-medium text-[#101010] mb-1.5">Nama Kategori</label>
+                <input type="text" id="category_name" name="category_name" value="{{ old('category_name') }}"
+                    placeholder="Contoh: Jalan Berlubang Dalam"
+                    class="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-[#101010] text-[13px] w-full focus:border-[#0F172A] outline-none transition">
+                @error('category_name')
+                    <p class="mt-1.5 text-[12px] text-red-600 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div>
-            <label for="severity_level" class="block text-[11px] font-mono-tech uppercase text-[#353A37]/75 mb-1">Tingkat Keparahan (1–5)</label>
-            <select id="severity_level" name="severity_level"
-                class="px-3 py-2 rounded border border-[#263B36]/25 bg-white text-[#353A37] text-xs w-full">
-                <option value="">Pilih tingkat keparahan</option>
-                @for($i = 1; $i <= 5; $i++)
-                    <option value="{{ $i }}" {{ (string) old('severity_level') === (string) $i ? 'selected' : '' }}>Level {{ $i }}</option>
-                @endfor
-            </select>
-            @error('severity_level')
-                <p class="mt-1 text-[11px] text-[#C76B45]">{{ $message }}</p>
-            @enderror
-        </div>
+            <div>
+                <label for="severity_level" class="block text-[13px] font-medium text-[#101010] mb-1.5">Tingkat Keparahan (1–5)</label>
+                <select id="severity_level" name="severity_level"
+                    class="px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-[#101010] text-[13px] w-full focus:border-[#0F172A] outline-none transition">
+                    <option value="">Pilih tingkat keparahan</option>
+                    @for($i = 1; $i <= 5; $i++)
+                        <option value="{{ $i }}" {{ (string) old('severity_level') === (string) $i ? 'selected' : '' }}>Level {{ $i }}</option>
+                    @endfor
+                </select>
+                @error('severity_level')
+                    <p class="mt-1.5 text-[12px] text-red-600 font-medium">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div class="flex items-center gap-2 pt-2">
-            <button type="submit" class="px-4 py-2 bg-[#C76B45] hover:bg-[#b25c39] text-white font-semibold rounded text-xs transition">
-                Simpan Kategori
-            </button>
-            <a href="{{ route('admin.categories.index') }}" class="px-3 py-2 bg-[#A7B5A0]/30 text-[#263B36] rounded text-xs font-medium hover:bg-[#A7B5A0]/50">
-                Batal
-            </a>
-        </div>
-    </form>
+            <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                <a href="{{ route('admin.categories.index') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium transition">
+                    Batal
+                </a>
+                <button type="submit" class="px-5 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-medium rounded-full text-[12px] transition">
+                    Simpan Kategori
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
