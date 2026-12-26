@@ -28,6 +28,7 @@ class ReportVerificationController extends Controller
         $activeScope = fn () => Report::query()->when($supportsArchiving, fn ($q) => $q->whereNull('archived_at'));
 
         $viewingArchived = $request->input('status') === 'archived' || $request->boolean('archived');
+        $viewingDeleted = $request->input('status') === 'deleted';
 
         $stats = [
             'total' => $activeScope()->count(),
@@ -37,26 +38,20 @@ class ReportVerificationController extends Controller
             'resolved' => $activeScope()->where('status', 'resolved')->count(),
             'rejected' => $activeScope()->where('status', 'rejected')->count(),
             'ai_valid' => $activeScope()->where('ai_validation', true)->count(),
-            'archived' => Report::withTrashed()
-                ->where(function ($q) use ($supportsArchiving) {
-                    $q->whereNotNull('deleted_at');
-                    if ($supportsArchiving) {
-                        $q->orWhereNotNull('archived_at');
-                    }
-                })
-                ->count(),
+            'archived' => $supportsArchiving
+                ? Report::query()->whereNotNull('archived_at')->count()
+                : 0,
+            'deleted' => Report::onlyTrashed()->count(),
         ];
 
-        $baseQuery = ($viewingArchived ? Report::withTrashed() : Report::query())
+        $baseQuery = ($viewingDeleted ? Report::onlyTrashed() : Report::query())
             ->with(['user', 'district', 'category', 'workOrder.officer', 'parentReport'])
-            ->when($viewingArchived, function ($query) use ($supportsArchiving) {
-                return $query->where(function ($q) use ($supportsArchiving) {
-                    $q->whereNotNull('deleted_at');
-                    if ($supportsArchiving) {
-                        $q->orWhereNotNull('archived_at');
-                    }
-                });
-            }, function ($query) use ($supportsArchiving) {
+            ->when($viewingArchived && ! $viewingDeleted, function ($query) use ($supportsArchiving) {
+                return $supportsArchiving
+                    ? $query->whereNotNull('archived_at')
+                    : $query->whereRaw('1 = 0');
+            })
+            ->when(! $viewingArchived && ! $viewingDeleted, function ($query) use ($supportsArchiving) {
                 return $query->when($supportsArchiving, fn ($q) => $q->whereNull('archived_at'));
             })
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -68,7 +63,7 @@ class ReportVerificationController extends Controller
                 });
             })
             ->when(
-                $request->filled('status') && ! in_array($request->input('status'), ['all', 'archived'], true),
+                $request->filled('status') && ! in_array($request->input('status'), ['all', 'archived', 'deleted'], true),
                 function ($query) use ($request) {
                     $query->where('status', $request->input('status'));
                 }
@@ -123,7 +118,7 @@ class ReportVerificationController extends Controller
 
         // Hitung indikasi duplikasi spasial radius < 30 meter menggunakan HaversineService
         $reports->getCollection()->transform(function (Report $report) use ($haversineService) {
-            if ($report->latitude && $report->longitude) {
+            if (! $report->is_archived && $report->latitude && $report->longitude) {
                 $nearby = $haversineService->findNearbyActiveReports(
                     (float) $report->latitude,
                     (float) $report->longitude,

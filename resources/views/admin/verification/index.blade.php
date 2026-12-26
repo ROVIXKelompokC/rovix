@@ -67,7 +67,8 @@
                             ['key' => 'submitted', 'label' => 'Menunggu', 'count' => $stats['submitted'], 'active' => ($currentStatus === 'submitted'), 'activeCls' => 'bg-amber-600 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-amber-50 hover:text-amber-800'],
                             ['key' => 'verified', 'label' => 'Verified', 'count' => $stats['verified'], 'active' => ($currentStatus === 'verified'), 'activeCls' => 'bg-[#1E3A8A] text-white', 'inactiveCls' => 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#1E3A8A]'],
                             ['key' => 'rejected', 'label' => 'Rejected', 'count' => $stats['rejected'], 'active' => ($currentStatus === 'rejected'), 'activeCls' => 'bg-red-600 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-red-50 hover:text-red-700'],
-                            ['key' => 'archived', 'label' => 'Arsip Invalid', 'count' => ($stats['archived'] ?? 0), 'active' => ($currentStatus === 'archived'), 'activeCls' => 'bg-slate-800 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
+                            ['key' => 'archived', 'label' => 'Arsip', 'count' => ($stats['archived'] ?? 0), 'active' => ($currentStatus === 'archived'), 'activeCls' => 'bg-slate-700 text-white', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
+                            ['key' => 'deleted', 'label' => 'Sampah', 'count' => ($stats['deleted'] ?? 0), 'active' => ($currentStatus === 'deleted'), 'activeCls' => 'bg-[#0F172A] text-white', 'inactiveCls' => 'text-slate-600 hover:bg-slate-100 hover:text-[#101010]'],
                         ];
                     @endphp
                     <div class="flex flex-wrap items-center gap-1 text-[12px]" role="tablist">
@@ -123,7 +124,8 @@
                         <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress</option>
                         <option value="resolved" {{ request('status') === 'resolved' ? 'selected' : '' }}>Resolved</option>
                         <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
-                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Arsip Invalid</option>
+                        <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Arsip</option>
+                        <option value="deleted" {{ request('status') === 'deleted' ? 'selected' : '' }}>Sampah (Soft Deleted)</option>
                     </select>
 
                     <select name="district_id" data-rovix-select onchange="this.form.submit()" class="px-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 focus:bg-white text-[#101010] text-[12px] focus:border-[#0F172A] outline-none transition cursor-pointer">
@@ -221,14 +223,16 @@
                                                         Fokus Peta
                                                     </button>
 
-                                                    @if($duplicates->isNotEmpty())
-                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-medium"
-                                                            title="Terdeteksi {{ $duplicates->count() }} laporan lain dalam radius < 30m ({{ $duplicates->first()->ticket_code }}: {{ $duplicates->first()->distance_meters }}m)">
-                                                            <svg class="w-3 h-3 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                                            Duplikat {{ $duplicates->first()->distance_meters }}m
-                                                        </span>
-                                                    @else
-                                                        <span class="text-[11px] text-slate-400">Aman (&gt;30m)</span>
+                                                    @if(! $report->is_archived)
+                                                        @if($duplicates->isNotEmpty())
+                                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-medium"
+                                                                title="Terdeteksi {{ $duplicates->count() }} laporan lain dalam radius < 30m ({{ $duplicates->first()->ticket_code }}: {{ $duplicates->first()->distance_meters }}m)">
+                                                                <svg class="w-3 h-3 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                                                Duplikat {{ $duplicates->first()->distance_meters }}m
+                                                            </span>
+                                                        @else
+                                                            <span class="text-[11px] text-slate-400">Aman (&gt;30m)</span>
+                                                        @endif
                                                     @endif
                                                 </div>
                                             </div>
@@ -671,7 +675,7 @@
                     placeholder="Contoh: Tiket spam atau laporan ganda..."
                     class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none transition"></textarea>
                 <p class="text-[11px] text-slate-500 mt-1.5">
-                    Tiket dipindahkan ke Arsip Invalid dan tetap tercatat di Audit Log.
+                    Arsipkan memindahkan tiket ke tab Arsip; Hapus memindahkan tiket ke tab Sampah (Soft Delete). Keduanya tetap tercatat di Audit Log dan dapat dipulihkan.
                 </p>
             </div>
 

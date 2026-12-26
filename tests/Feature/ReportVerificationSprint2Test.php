@@ -289,11 +289,19 @@ class ReportVerificationSprint2Test extends TestCase
         $activeResponse->assertViewHas('mapReports', fn ($mapReports) => ! $mapReports->contains('id', $report->id));
         $activeResponse->assertSee('ARSIP_LAPORAN_INVALID');
 
-        // Tampil di tab Arsip Invalid
-        $this->actingAs($this->admin)
+        // Tampil di tab Arsip, tidak tampil di tab Sampah, dan tanpa badge duplikat
+        $archivedResponse = $this->actingAs($this->admin)
             ->get(route('admin.verification.index', ['status' => 'archived']))
             ->assertOk()
             ->assertSee('RVX-2026-ARCH');
+        $archivedResponse->assertViewHas('reports', function ($reports) use ($report) {
+            $item = $reports->firstWhere('id', $report->id);
+            return $item !== null && $item->nearby_duplicates->isEmpty();
+        });
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index', ['status' => 'deleted']))
+            ->assertOk()
+            ->assertViewHas('reports', fn ($reports) => ! $reports->contains('id', $report->id));
 
         // Pulihkan dari arsip
         $this->actingAs($this->admin)
@@ -332,7 +340,16 @@ class ReportVerificationSprint2Test extends TestCase
             ->assertOk();
         $activeResponse->assertViewHas('reports', fn ($reports) => ! $reports->contains('id', $spamReport->id));
 
-        // Masih dapat dipulihkan dari tab Arsip/Soft Delete
+        // Tampil di tab Sampah, bukan di tab Arsip, dan masih dapat dipulihkan
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index', ['status' => 'deleted']))
+            ->assertOk()
+            ->assertViewHas('reports', fn ($reports) => $reports->contains('id', $spamReport->id));
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.index', ['status' => 'archived']))
+            ->assertOk()
+            ->assertViewHas('reports', fn ($reports) => ! $reports->contains('id', $spamReport->id));
+
         $this->actingAs($this->admin)
             ->post(route('admin.verification.restore', $spamReport->id))
             ->assertRedirect()
