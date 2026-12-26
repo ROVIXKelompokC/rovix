@@ -10,15 +10,17 @@
         ? $report->photo_url
         : asset('storage/' . ltrim((string) $report->photo_url, '/'));
     $severity = (int) ($report->category->severity_level ?? 1);
-    $canApprove = $report->status !== 'verified' && ! in_array($report->status, ['in_progress', 'resolved'], true);
-    $canReject = $report->status !== 'rejected' && ! in_array($report->status, ['in_progress', 'resolved'], true);
+    $canApprove = ! $report->is_archived && $report->status !== 'verified' && ! in_array($report->status, ['in_progress', 'resolved'], true) && ! $report->workOrder;
+    $canReject = ! $report->is_archived && $report->status !== 'rejected' && ! in_array($report->status, ['in_progress', 'resolved'], true) && ! $report->workOrder;
     $canArchiveOrDelete = in_array($report->status, ['submitted', 'rejected'], true) && ! $report->workOrder;
-    $canMergeNearby = ! in_array($report->status, ['in_progress', 'resolved', 'rejected'], true) && ! $report->workOrder;
-    $defaultDecisionTab = (isset($errors) && $errors->has('reason') && $canReject)
-        ? 'reject'
-        : ($report->status === 'rejected'
-            ? ($canArchiveOrDelete ? 'archive' : 'approve')
-            : ($canApprove ? 'approve' : 'reject'));
+    $canMergeNearby = ! $report->is_archived && ! in_array($report->status, ['in_progress', 'resolved', 'rejected'], true) && ! $report->workOrder;
+    $defaultDecisionTab = $report->is_archived
+        ? 'archive'
+        : ((isset($errors) && $errors->has('reason') && $canReject)
+            ? 'reject'
+            : ($report->status === 'rejected'
+                ? ($canArchiveOrDelete ? 'archive' : 'approve')
+                : ($canApprove ? 'approve' : 'reject')));
 @endphp
 
 <div class="space-y-5">
@@ -72,7 +74,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if(!in_array($report->status, ['in_progress', 'resolved'], true) && !$report->workOrder)
+            @if(! $report->is_archived && ! in_array($report->status, ['in_progress', 'resolved'], true) && ! $report->workOrder)
                 <a href="{{ route('admin.verification.edit', $report->id) }}"
                     class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-[#101010] border border-slate-200 rounded-full text-[12px] font-medium transition inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -252,7 +254,7 @@
                             @if($canArchiveOrDelete)
                                 <button type="button" onclick="switchDecisionTab('archive')" data-decision-tab="archive"
                                     class="px-3 py-1 rounded-full font-medium transition-all duration-200 {{ $defaultDecisionTab === 'archive' ? 'bg-white text-[#101010] shadow-xs' : 'text-slate-600 hover:text-[#101010]' }}">
-                                    {{ $report->is_archived ? 'Pulihkan / Hapus' : 'Arsip / Hapus' }}
+                                    {{ $report->trashed() ? 'Pulihkan' : ($report->is_archived ? 'Pulihkan / Hapus' : 'Arsip / Hapus') }}
                                 </button>
                             @endif
                         </div>
@@ -346,10 +348,16 @@
                                 @if($report->is_archived)
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                         <div>
-                                            <p class="font-medium text-[#101010]">Tiket sedang berada di Arsip Invalid</p>
+                                            <p class="font-medium text-[#101010]">
+                                                {{ $report->trashed() ? 'Tiket sedang berada di Sampah (Soft Deleted)' : 'Tiket sedang berada di Arsip' }}
+                                            </p>
                                             <p class="text-[12px] text-slate-500 mt-0.5">
                                                 {{ $report->archive_reason ?: 'Disembunyikan dari antrean aktif.' }}
-                                                @if($report->archived_at) &bull; {{ $report->archived_at->format('d/m/Y H:i') }} @endif
+                                                @if($report->trashed() && $report->deleted_at)
+                                                    &bull; {{ $report->deleted_at->format('d/m/Y H:i') }}
+                                                @elseif($report->archived_at)
+                                                    &bull; {{ $report->archived_at->format('d/m/Y H:i') }}
+                                                @endif
                                             </p>
                                         </div>
                                         <form action="{{ route('admin.verification.restore', $report->id) }}" method="POST"
@@ -389,13 +397,15 @@
                                     </form>
                                 @endif
 
-                                <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
-                                    <span class="text-[12px] text-slate-500">Hapus tiket spam dari antrean aktif.</span>
-                                    <button type="button" onclick="openDetailDeleteModal()"
-                                        class="px-3.5 py-1.5 rounded-full bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-medium text-[12px] transition shrink-0">
-                                        Hapus Tiket
-                                    </button>
-                                </div>
+                                @if(! $report->trashed())
+                                    <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                                        <span class="text-[12px] text-slate-500">Pindahkan tiket spam ke tab Sampah (Soft Delete).</span>
+                                        <button type="button" onclick="openDetailDeleteModal()"
+                                            class="px-3.5 py-1.5 rounded-full bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-medium text-[12px] transition shrink-0">
+                                            Hapus Tiket
+                                        </button>
+                                    </div>
+                                @endif
                             </div>
                         @endif
                     @endif
@@ -406,9 +416,15 @@
             <div class="rovix-card overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="font-medium text-[#101010] text-[14px]">Lokasi GPS &amp; Cek Duplikasi</h3>
-                    <span class="font-mono-tech text-[12px] font-medium {{ $nearbyReports->isNotEmpty() ? 'text-amber-700' : 'text-[#15803D]' }}">
-                        {{ $nearbyReports->isNotEmpty() ? $nearbyReports->count() . ' Terdeteksi (< 30m)' : 'Aman (> 30m)' }}
-                    </span>
+                    @if($report->is_archived)
+                        <span class="font-mono-tech text-[12px] font-medium text-slate-500">
+                            {{ $report->trashed() ? 'Sampah (Nonaktif)' : 'Arsip (Nonaktif)' }}
+                        </span>
+                    @else
+                        <span class="font-mono-tech text-[12px] font-medium {{ $nearbyReports->isNotEmpty() ? 'text-amber-700' : 'text-[#15803D]' }}">
+                            {{ $nearbyReports->isNotEmpty() ? $nearbyReports->count() . ' Terdeteksi (< 30m)' : 'Aman (> 30m)' }}
+                        </span>
+                    @endif
                 </div>
 
                 <div class="p-3">
@@ -453,6 +469,10 @@
                                 </div>
                             @endforeach
                         </div>
+                    @elseif($report->is_archived)
+                        <div class="px-5 py-3.5 text-[12px] text-slate-500">
+                            Cek duplikasi dinonaktifkan karena tiket berada di {{ $report->trashed() ? 'Sampah' : 'Arsip' }}.
+                        </div>
                     @else
                         <div class="px-5 py-3.5 text-[12px] text-slate-600 flex items-center gap-2">
                             <svg class="w-4 h-4 text-[#16A34A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -466,7 +486,7 @@
     </div>
 </div>
 
-@if($canArchiveOrDelete)
+@if($canArchiveOrDelete && ! $report->trashed())
     <!-- Modal Hapus Tiket pada Halaman Detail -->
     <div id="detailDeleteModal" class="fixed inset-0 z-[1200] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
         <div class="bg-white rounded-[20px] ring-1 ring-slate-900/10 max-w-md w-full p-5 sm:p-6 shadow-2xl">

@@ -134,13 +134,17 @@
                                 </option>
                             @endforeach
                         </select>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Jika memilih tiket induk, status otomatis menjadi <strong>Rejected</strong> (duplikat) dan catatan perubahan bersifat opsional.
+                        </p>
                     </div>
 
                     <div>
                         <label class="block text-[12px] font-medium text-[#101010] mb-1.5">
                             Catatan perubahan <span class="text-red-600">*</span>
+                            <span class="font-normal text-slate-400">(opsional jika mengaitkan tiket induk)</span>
                         </label>
-                        <textarea name="notes" rows="2" required
+                        <textarea name="notes" rows="2"
                             placeholder="Tuliskan alasan perubahan status atau penyesuaian data..."
                             class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-[13px] text-[#101010] focus:border-[#0F172A] outline-none transition">{{ old('notes') }}</textarea>
                     </div>

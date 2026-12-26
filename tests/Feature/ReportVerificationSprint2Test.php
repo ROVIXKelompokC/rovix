@@ -358,6 +358,55 @@ class ReportVerificationSprint2Test extends TestCase
         $this->assertNotSoftDeleted('reports', ['id' => $spamReport->id]);
     }
 
+    public function test_archived_and_soft_deleted_reports_cannot_be_approved_edited_or_double_deleted(): void
+    {
+        $archived = $this->makeReport([
+            'ticket_code' => 'RVX-2026-LOCK1',
+            'status' => 'rejected',
+            'archived_at' => now(),
+        ]);
+
+        // Tiket di arsip tidak boleh langsung disetujui / diubah status tanpa dipulihkan
+        $this->actingAs($this->admin)
+            ->post(route('admin.verification.approve', $archived->id))
+            ->assertSessionHas('error');
+        $this->assertSame('rejected', $archived->fresh()->status);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.edit', $archived->id))
+            ->assertRedirect(route('admin.verification.show', $archived->id))
+            ->assertSessionHas('error');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.verification.update', $archived->id), [
+                'status' => 'verified',
+                'notes' => 'Coba ubah saat masih di arsip',
+            ])
+            ->assertSessionHas('error');
+        $this->assertSame('rejected', $archived->fresh()->status);
+
+        // Tiket di Sampah (soft deleted): halaman detail tampil bersih tanpa tombol hapus ulang & tidak bisa di-delete 2x
+        $trashed = $this->makeReport([
+            'ticket_code' => 'RVX-2026-LOCK2',
+            'status' => 'rejected',
+        ]);
+        $trashed->delete();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.verification.show', $trashed->id))
+            ->assertOk()
+            ->assertSee('Tiket sedang berada di Sampah (Soft Deleted)')
+            ->assertDontSee('id="detailDeleteModal"', false)
+            ->assertDontSee('Ubah Status')
+            ->assertViewHas('nearbyReports', fn ($nearby) => $nearby->isEmpty());
+
+        $logCountBefore = AuditLog::where('report_id', $trashed->id)->count();
+        $this->actingAs($this->admin)
+            ->delete(route('admin.verification.destroy', $trashed->id))
+            ->assertSessionHas('error');
+        $this->assertSame($logCountBefore, AuditLog::where('report_id', $trashed->id)->count());
+    }
+
     public function test_cannot_archive_or_delete_verified_report_or_report_with_spk(): void
     {
         $verifiedReport = $this->makeReport([

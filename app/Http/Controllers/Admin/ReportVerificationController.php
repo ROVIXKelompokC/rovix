@@ -179,7 +179,7 @@ class ReportVerificationController extends Controller
         ])->findOrFail($id);
 
         $nearbyReports = collect();
-        if ($report->latitude && $report->longitude) {
+        if (! $report->is_archived && $report->latitude && $report->longitude) {
             $nearbyReports = $haversineService->findNearbyActiveReports(
                 (float) $report->latitude,
                 (float) $report->longitude,
@@ -213,13 +213,17 @@ class ReportVerificationController extends Controller
             'notes' => 'nullable|string|max:255',
         ]);
 
-        $report = Report::findOrFail($id);
+        $report = Report::withTrashed()->with('workOrder')->findOrFail($id);
+
+        if ($report->is_archived) {
+            return back()->with('error', "Tiket {$report->ticket_code} sedang berada di Arsip / Sampah. Pulihkan terlebih dahulu sebelum menyetujui.");
+        }
 
         if ($report->status === 'verified') {
             return back()->with('error', "Tiket {$report->ticket_code} sudah berstatus Terverifikasi (VERIFIED).");
         }
 
-        if (in_array($report->status, ['in_progress', 'resolved'], true)) {
+        if (in_array($report->status, ['in_progress', 'resolved'], true) || $report->workOrder !== null) {
             return back()->with('error', "Tiket {$report->ticket_code} sudah dalam tahap pengerjaan/selesai dan tidak dapat diverifikasi ulang.");
         }
 
@@ -273,13 +277,17 @@ class ReportVerificationController extends Controller
                 ->with('error', 'Mohon cantumkan alasan penolakan laporan (contoh: foto spam, tidak relevan, atau duplikat).');
         }
 
-        $report = Report::findOrFail($id);
+        $report = Report::withTrashed()->with('workOrder')->findOrFail($id);
+
+        if ($report->is_archived) {
+            return back()->with('error', "Tiket {$report->ticket_code} sedang berada di Arsip / Sampah. Pulihkan terlebih dahulu sebelum menolak.");
+        }
 
         if ($report->status === 'rejected') {
             return back()->with('error', "Tiket {$report->ticket_code} sudah berstatus Ditolak (REJECTED).");
         }
 
-        if (in_array($report->status, ['in_progress', 'resolved'], true)) {
+        if (in_array($report->status, ['in_progress', 'resolved'], true) || $report->workOrder !== null) {
             return back()->with('error', "Tiket {$report->ticket_code} sudah dalam tahap pengerjaan/selesai dan tidak dapat ditolak.");
         }
 
@@ -318,13 +326,19 @@ class ReportVerificationController extends Controller
             abort(403, 'Hanya Admin Dinas PU yang berwenang mengubah verifikasi laporan.');
         }
 
-        $report = Report::with([
+        $report = Report::withTrashed()->with([
             'user',
             'district',
             'category',
             'workOrder.officer',
             'auditLogs.user',
         ])->findOrFail($id);
+
+        if ($report->is_archived) {
+            return redirect()
+                ->route('admin.verification.show', $report->id)
+                ->with('error', "Tiket {$report->ticket_code} sedang berada di Arsip / Sampah. Pulihkan terlebih dahulu sebelum mengubah status.");
+        }
 
         if (in_array($report->status, ['in_progress', 'resolved'], true) || $report->workOrder()->exists()) {
             return redirect()
@@ -333,7 +347,7 @@ class ReportVerificationController extends Controller
         }
 
         $nearbyReports = collect();
-        if ($report->latitude && $report->longitude) {
+        if (! $report->is_archived && $report->latitude && $report->longitude) {
             $nearbyReports = $haversineService->findNearbyActiveReports(
                 (float) $report->latitude,
                 (float) $report->longitude,
@@ -366,7 +380,11 @@ class ReportVerificationController extends Controller
             abort(403, 'Hanya Admin Dinas PU yang berwenang memperbarui status verifikasi laporan.');
         }
 
-        $report = Report::with('workOrder')->findOrFail($id);
+        $report = Report::withTrashed()->with('workOrder')->findOrFail($id);
+
+        if ($report->is_archived) {
+            return back()->with('error', "Tiket {$report->ticket_code} sedang berada di Arsip / Sampah. Pulihkan terlebih dahulu sebelum mengubah status.");
+        }
 
         if (in_array($report->status, ['in_progress', 'resolved'], true) || $report->workOrder !== null) {
             return back()->with('error', "Tiket {$report->ticket_code} sudah berada pada tahap operasional SPK dan tidak dapat diubah status verifikasinya.");
@@ -392,10 +410,10 @@ class ReportVerificationController extends Controller
                     ->withErrors(['parent_report_id' => 'Tidak dapat mengaitkan tiket laporan ke dirinya sendiri.'])
                     ->with('error', 'Tiket induk tidak boleh sama dengan tiket yang sedang diubah.');
             }
-            if ($parentReport->status === 'rejected') {
+            if ($parentReport->status === 'rejected' || $parentReport->is_archived) {
                 return back()
-                    ->withErrors(['parent_report_id' => 'Tiket yang berstatus ditolak tidak dapat dijadikan tiket induk.'])
-                    ->with('error', "Tiket acuan {$parentReport->ticket_code} berstatus ditolak dan tidak dapat dijadikan tiket induk.");
+                    ->withErrors(['parent_report_id' => 'Tiket yang ditolak atau diarsipkan tidak dapat dijadikan tiket induk.'])
+                    ->with('error', "Tiket acuan {$parentReport->ticket_code} tidak aktif dan tidak dapat dijadikan tiket induk.");
             }
         }
 
@@ -507,8 +525,8 @@ class ReportVerificationController extends Controller
             return back()->with('error', "Tiket {$duplicateReport->ticket_code} sudah memiliki SPK aktif/selesai sehingga tidak dapat digabungkan sebagai duplikat.");
         }
 
-        if ($primaryReport->status === 'rejected') {
-            return back()->with('error', "Tiket acuan {$primaryReport->ticket_code} berstatus ditolak dan tidak dapat dijadikan tiket utama.");
+        if ($primaryReport->status === 'rejected' || $primaryReport->is_archived) {
+            return back()->with('error', "Tiket acuan {$primaryReport->ticket_code} tidak aktif dan tidak dapat dijadikan tiket utama.");
         }
 
         $previousStatus = $duplicateReport->status;
@@ -701,6 +719,10 @@ class ReportVerificationController extends Controller
         }
 
         $report = Report::withTrashed()->with(['workOrder', 'rating'])->findOrFail($id);
+
+        if ($report->trashed()) {
+            return back()->with('error', "Tiket {$report->ticket_code} sudah berada di Sampah (Soft Deleted).");
+        }
 
         if (
             in_array($report->status, ['verified', 'in_progress', 'resolved'], true)
