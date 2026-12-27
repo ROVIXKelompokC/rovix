@@ -25,8 +25,16 @@ class AIServiceAdapter
     {
         $apiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
         $primaryModel = (string) config('services.gemini.model', env('GEMINI_MODEL', 'gemini-3.6-flash'));
-        $fallbackModel = (string) config('services.gemini.fallback_model', env('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash'));
-        $models = array_values(array_unique(array_filter([$primaryModel, $fallbackModel])));
+        $fallbackConfig = config('services.gemini.fallback_models');
+        if (is_array($fallbackConfig)) {
+            $fallbackModels = $fallbackConfig;
+        } else {
+            $fallbackModels = array_filter(array_map(
+                'trim',
+                explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash,gemini-2.5-flash-lite'))
+            ));
+        }
+        $models = array_values(array_unique(array_filter(array_merge([$primaryModel], $fallbackModels))));
 
         // Jika GEMINI_API_KEY tersedia, panggil Google Gemini Multimodal API via Laravel HTTP Client
         if (! empty($apiKey)) {
@@ -43,7 +51,7 @@ class AIServiceAdapter
 
                 foreach ($models as $model) {
                     try {
-                        $response = Http::timeout(15)->post(
+                        $response = Http::timeout(12)->post(
                             "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                             [
                                 'contents' => [

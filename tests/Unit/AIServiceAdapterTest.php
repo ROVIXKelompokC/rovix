@@ -132,13 +132,13 @@ class AIServiceAdapterTest extends TestCase
     {
         config()->set('services.gemini.key', 'test-api-key');
         config()->set('services.gemini.model', 'gemini-3.6-flash');
-        config()->set('services.gemini.fallback_model', 'gemini-2.5-flash');
+        config()->set('services.gemini.fallback_models', ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite']);
 
         Http::fake([
             '*/models/gemini-3.6-flash:generateContent*' => Http::response([
                 'error' => ['code' => 503, 'message' => 'High demand'],
             ], 503),
-            '*/models/gemini-2.5-flash:generateContent*' => Http::response([
+            '*/models/gemini-3.5-flash-lite:generateContent*' => Http::response([
                 'candidates' => [
                     [
                         'content' => [
@@ -162,11 +162,44 @@ class AIServiceAdapterTest extends TestCase
         $this->assertSame('non_road', $result['label']);
     }
 
+    public function test_falls_back_across_multiple_models_until_one_succeeds(): void
+    {
+        config()->set('services.gemini.key', 'test-api-key');
+        config()->set('services.gemini.model', 'gemini-3.6-flash');
+        config()->set('services.gemini.fallback_models', ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
+
+        Http::fake([
+            '*/models/gemini-3.6-flash:generateContent*' => Http::response(['error' => ['code' => 429]], 429),
+            '*/models/gemini-3.5-flash-lite:generateContent*' => Http::response(['error' => ['code' => 503]], 503),
+            '*/models/gemini-3.1-flash-lite:generateContent*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => '{"is_road_damage": false, "confidence": 95, "label": "non_road", "reason": "Bukan kerusakan jalan."}',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $adapter = new AIServiceAdapter();
+        $file = UploadedFile::fake()->image('wallpaper2.jpg');
+        $result = $adapter->validateRoadDamageImage($file);
+
+        $this->assertFalse($result['ai_validation']);
+        $this->assertSame(5.0, $result['ai_confidence']);
+        $this->assertSame('non_road', $result['label']);
+    }
+
     public function test_when_all_gemini_models_fail_local_fallback_returns_low_score_and_manual_review(): void
     {
         config()->set('services.gemini.key', 'test-api-key');
         config()->set('services.gemini.model', 'gemini-3.6-flash');
-        config()->set('services.gemini.fallback_model', 'gemini-2.5-flash');
+        config()->set('services.gemini.fallback_models', ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']);
 
         Http::fake([
             'generativelanguage.googleapis.com/*' => Http::response([
