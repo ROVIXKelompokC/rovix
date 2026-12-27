@@ -232,4 +232,53 @@ class ReportControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee($report->ticket_code);
     }
+
+    public function test_non_road_image_is_saved_as_submitted_with_low_ai_confidence_and_manual_verification_badge(): void
+    {
+        Storage::fake('public');
+        config()->set('services.gemini.key', 'test-api-key');
+        config()->set('services.gemini.model', 'gemini-3.6-flash');
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => '{"is_road_damage": false, "confidence": 100, "label": "non_road", "reason": "Gambar bukan jalanan."}',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($this->warga)->post(route('warga.reports.store'), [
+            'photo' => UploadedFile::fake()->image('foto_bukan_jalan.jpg', 640, 480),
+            'category_id' => $this->category->id,
+            'district_id' => $this->district->id,
+            'description' => 'Pengujian unggah gambar yang bukan merupakan jalan rusak.',
+            'latitude' => -6.30720000,
+            'longitude' => 106.83980000,
+        ]);
+
+        $report = Report::latest('id')->first();
+        $this->assertNotNull($report);
+        $this->assertSame('submitted', $report->status);
+        $this->assertFalse((bool) $report->ai_validation);
+        $this->assertGreaterThanOrEqual(1.0, (float) $report->ai_confidence);
+        $this->assertLessThanOrEqual(20.0, (float) $report->ai_confidence);
+
+        $response->assertRedirect(route('warga.reports.show', $report->id));
+        $response->assertSessionHas('success', function ($msg) {
+            return str_contains((string) $msg, 'Citra ditandai untuk pemeriksaan manual oleh Admin Dinas PU.');
+        });
+
+        $detail = $this->actingAs($this->warga)->get(route('warga.reports.show', $report->id));
+        $detail->assertOk()
+            ->assertSee('Perlu Verifikasi Petugas')
+            ->assertSee(number_format($report->ai_confidence, 2) . '%');
+    }
 }

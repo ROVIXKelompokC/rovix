@@ -183,7 +183,7 @@
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between text-[12px] font-mono-tech">
                             <span class="text-slate-500">Tingkat Keyakinan AI:</span>
-                            <span class="font-semibold text-[#1E3A8A]">{{ number_format($report->ai_confidence, 2) }}%</span>
+                            <span class="font-semibold {{ $report->ai_validation ? 'text-[#1E3A8A]' : 'text-amber-700' }}">{{ number_format($report->ai_confidence, 2) }}%</span>
                         </div>
                         <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                             <div class="h-full rounded-full transition-all duration-500 {{ $report->ai_validation ? 'bg-[#1E3A8A]' : 'bg-amber-500' }}"

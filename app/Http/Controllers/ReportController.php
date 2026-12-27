@@ -334,8 +334,17 @@ class ReportController extends Controller
             Storage::disk('public')->delete($oldPhotoPath);
         }
 
+        $successMessage = "Perubahan data laporan aduan [{$report->ticket_code}] berhasil disimpan!";
+        if ($photoFile) {
+            $confidenceFormatted = number_format($report->ai_confidence, 1);
+            $aiStatusText = $report->ai_validation
+                ? "Citra berhasil divalidasi oleh AI Vision (Tingkat Keyakinan: {$confidenceFormatted}%)."
+                : 'Citra ditandai untuk pemeriksaan manual oleh Admin Dinas PU.';
+            $successMessage .= " {$aiStatusText}";
+        }
+
         return redirect()->route('warga.reports.show', $report->id)
-            ->with('success', "Perubahan data laporan aduan [{$report->ticket_code}] berhasil disimpan!");
+            ->with('success', $successMessage);
     }
 
     /**

@@ -24,6 +24,7 @@ class AIServiceAdapter
     public function validateRoadDamageImage(UploadedFile|string $image): array
     {
         $apiKey = config('services.gemini.key', env('GEMINI_API_KEY'));
+        $model = config('services.gemini.model', env('GEMINI_MODEL', 'gemini-3.6-flash'));
 
         // Jika GEMINI_API_KEY tersedia, panggil Google Gemini Multimodal API via Laravel HTTP Client
         if (! empty($apiKey)) {
@@ -38,13 +39,13 @@ class AIServiceAdapter
 
                 if (! empty($binary)) {
                     $response = Http::timeout(30)->post(
-                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key={$apiKey}",
+                        "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
                         [
                             'contents' => [
                                 [
                                     'parts' => [
                                         [
-                                            'text' => 'Anda adalah sistem AI Computer Vision ROVIX Dinas Pekerjaan Umum. Analisis apakah foto ini menampilkan kerusakan infrastruktur jalan/trotoar (lubang/pothole, aspal amblas, atau retak jalan). Balas HANYA dalam format JSON: {"is_road_damage": true/false, "confidence": 0-100, "label": "pothole/subsidence/cracks/non_road", "reason": "penjelasan singkat"}',
+                                            'text' => 'Anda adalah sistem AI Computer Vision ROVIX Dinas Pekerjaan Umum. Analisis apakah foto ini menampilkan kerusakan infrastruktur jalan/trotoar (lubang/pothole, aspal amblas, atau retak jalan). Nilai "confidence" HARUS berarti persentase keyakinan (0-100) bahwa foto ini BENAR-BENAR menampilkan kerusakan jalan: jika is_road_damage bernilai true berikan skor 60-100; jika is_road_damage bernilai false (bukan jalan atau jalan normal tanpa kerusakan) berikan skor rendah 0-20. Balas HANYA dalam format JSON: {"is_road_damage": true/false, "confidence": 0-100, "label": "pothole/subsidence/cracks/non_road", "reason": "penjelasan singkat"}',
                                         ],
                                         [
                                             'inline_data' => [
@@ -63,14 +64,20 @@ class AIServiceAdapter
                         if (preg_match('/\{.*\}/s', (string) $rawText, $matches)) {
                             $parsed = json_decode($matches[0], true);
                             if (is_array($parsed)) {
+                                $isRoadDamage = filter_var($parsed['is_road_damage'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                                $rawConfidence = (float) ($parsed['confidence'] ?? ($isRoadDamage ? 94.50 : 10.00));
+                                $confidence = $this->normalizeConfidence($isRoadDamage, $rawConfidence);
+
                                 return [
-                                    'ai_validation' => (bool) ($parsed['is_road_damage'] ?? true),
-                                    'ai_confidence' => round((float) ($parsed['confidence'] ?? 94.50), 2),
-                                    'label' => (string) ($parsed['label'] ?? 'pothole'),
+                                    'ai_validation' => $isRoadDamage,
+                                    'ai_confidence' => $confidence,
+                                    'label' => (string) ($parsed['label'] ?? ($isRoadDamage ? 'pothole' : 'non_road')),
                                     'message' => (string) ($parsed['reason'] ?? 'Tervalidasi oleh Gemini Vision API.'),
                                 ];
                             }
                         }
+                    } else {
+                        Log::warning('ROVIX AIServiceAdapter Gemini API error (HTTP ' . $response->status() . '): ' . substr($response->body(), 0, 300));
                     }
                 }
             } catch (\Throwable $e) {
@@ -80,6 +87,25 @@ class AIServiceAdapter
 
         // Mode Gratis / Offline Fallback (Tanpa Biaya API): Analisis Heuristik Citra Lokal
         return $this->analyzeImageLocally($image);
+    }
+
+    /**
+     * Normalisasi skor keyakinan AI agar selalu merepresentasikan keyakinan
+     * bahwa citra memuat kerusakan jalan (0-100).
+     * Jika objek bukan jalan (is_road_damage = false), skor dipastikan rendah (0-20%).
+     */
+    protected function normalizeConfidence(bool $isRoadDamage, float $rawConfidence): float
+    {
+        $clamped = max(0.0, min(100.0, $rawConfidence));
+
+        if (! $isRoadDamage) {
+            // Jika model mengembalikan skor tinggi (misal 90-100% yakin bukan jalan), balikkan ke 100 - skor
+            $converted = $clamped > 20.0 ? (100.0 - $clamped) : $clamped;
+
+            return round(max(1.0, min(20.0, $converted)), 2);
+        }
+
+        return round($clamped, 2);
     }
 
     /**
