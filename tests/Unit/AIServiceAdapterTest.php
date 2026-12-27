@@ -127,4 +127,59 @@ class AIServiceAdapterTest extends TestCase
         $this->assertSame(96.4, $result['ai_confidence']);
         $this->assertSame('pothole', $result['label']);
     }
+
+    public function test_primary_model_503_falls_back_to_backup_gemini_model(): void
+    {
+        config()->set('services.gemini.key', 'test-api-key');
+        config()->set('services.gemini.model', 'gemini-3.6-flash');
+        config()->set('services.gemini.fallback_model', 'gemini-2.5-flash');
+
+        Http::fake([
+            '*/models/gemini-3.6-flash:generateContent*' => Http::response([
+                'error' => ['code' => 503, 'message' => 'High demand'],
+            ], 503),
+            '*/models/gemini-2.5-flash:generateContent*' => Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                [
+                                    'text' => '{"is_road_damage": false, "confidence": 98, "label": "non_road", "reason": "Ini adalah gambar wallpaper, bukan jalan."}',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $adapter = new AIServiceAdapter();
+        $file = UploadedFile::fake()->image('wallpaper.jpg');
+        $result = $adapter->validateRoadDamageImage($file);
+
+        $this->assertFalse($result['ai_validation']);
+        $this->assertSame(2.0, $result['ai_confidence']);
+        $this->assertSame('non_road', $result['label']);
+    }
+
+    public function test_when_all_gemini_models_fail_local_fallback_returns_low_score_and_manual_review(): void
+    {
+        config()->set('services.gemini.key', 'test-api-key');
+        config()->set('services.gemini.model', 'gemini-3.6-flash');
+        config()->set('services.gemini.fallback_model', 'gemini-2.5-flash');
+
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'error' => ['code' => 503, 'message' => 'Unavailable'],
+            ], 503),
+        ]);
+
+        $adapter = new AIServiceAdapter();
+        $file = UploadedFile::fake()->image('wallpaper_random_name.jpg');
+        $result = $adapter->validateRoadDamageImage($file);
+
+        $this->assertFalse($result['ai_validation']);
+        $this->assertSame(10.0, $result['ai_confidence']);
+        $this->assertSame('manual_review', $result['label']);
+    }
 }
